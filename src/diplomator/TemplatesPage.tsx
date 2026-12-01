@@ -48,6 +48,7 @@ import {
 } from "./lib/templates";
 import {
   addTemplate,
+  applyNewDefault,
   deleteTemplate,
   exportTemplates,
   importTemplates,
@@ -204,6 +205,15 @@ export default function TemplatesPage() {
     select(isBuiltin(currentRef.current) ? currentRef.current : COMMON_ID);
   };
 
+  /** Back to the default of the repo, for the template (or common layer) being edited. */
+  const onResetCurrent = () => {
+    const id = currentRef.current;
+    const what = id === COMMON_ID ? "the common layer" : `the template “${template?.name ?? ""}”`;
+    if (!window.confirm(`Replace ${what} with its default? Your changes to it are lost.`)) return;
+    applyNewDefault(id);
+    select(id);
+  };
+
   const onDelete = (t: { id: string; name: string }) => {
     if (!window.confirm(`Delete the template “${t.name}”?`)) return;
     deleteTemplate(t.id);
@@ -305,7 +315,7 @@ export default function TemplatesPage() {
               )}
             </FileButton>
             <Button size="xs" variant="subtle" color="red" leftSection={<IconRestore size={14} />} onClick={onReset}>
-              Reset to defaults
+              Reset all to defaults
             </Button>
           </Stack>
         </AppShell.Section>
@@ -340,6 +350,17 @@ export default function TemplatesPage() {
                 Add signer
               </Button>
             </>
+          )}
+          {(!template || isBuiltin(template.id)) && (
+            <Button
+              size="xs"
+              variant="default"
+              leftSection={<IconRestore size={14} />}
+              disabled={!isModified(template ?? common)}
+              onClick={onResetCurrent}
+            >
+              Reset to default
+            </Button>
           )}
           <HelpButton />
         </Group>

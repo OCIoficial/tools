@@ -48,6 +48,10 @@ file. The defaults live in [`templates/`](templates): when one of them changes, 
 edited in the browser follows it, and one that was edited is kept, with a notice to use the new
 version or keep the edited one.
 
+"Reset to default" (in the toolbar) puts back the default of the template or common layer being
+edited; it keeps the template's name. "Reset all to defaults" (in the sidebar) resets everything,
+names included. Templates added in the app have no default, so they don't have the first button.
+
 ## Development
 
 See the [repository README](../../README.md) for how to run, test and build the site.

@@ -6,9 +6,10 @@ import classes from "./designerPlugins.module.css";
 
 /*
  * pdfme lays out the right panel as its own fields followed by the plugin's.
- * A plugin field named like one of pdfme's ("align") replaces it in place, so
- * every plugin gets an Align field that draws pdfme's six align buttons plus a
- * Distribute row.
+ * A plugin field named like one of pdfme's replaces it in place, so every
+ * plugin gets an Align field that draws pdfme's six align buttons plus a
+ * Distribute row, and hides "Editable" and "Required": every box of a diploma
+ * is fixed (see pdfmeTemplate), there are no fields to fill in.
  */
 
 // Lucide icons (ISC), the set pdfme uses for its own buttons.
@@ -106,7 +107,7 @@ function arrangeWidget({ rootElement, activeElements, schemas, changeSchemas, th
 
 const ARRANGE_WIDGET = "DiplomatorArrange";
 
-function withArrange(plugin: Plugin): Plugin {
+function withPanel(plugin: Plugin): Plugin {
   const { schema, widgets } = plugin.propPanel;
   return {
     ...plugin,
@@ -114,6 +115,8 @@ function withArrange(plugin: Plugin): Plugin {
       ...plugin.propPanel,
       schema: (props) => ({
         ...(typeof schema === "function" ? schema(props) : schema),
+        editable: { type: "boolean", hidden: true },
+        required: { type: "boolean", hidden: true },
         align: { type: "void", widget: ARRANGE_WIDGET },
       }),
       widgets: { ...widgets, [ARRANGE_WIDGET]: arrangeWidget },
@@ -121,5 +124,5 @@ function withArrange(plugin: Plugin): Plugin {
   };
 }
 
-/** The plugins for the Designer: the same as for generating, with the Align panel extended. */
-export const designerPlugins = Object.fromEntries(Object.entries(plugins).map(([name, p]) => [name, withArrange(p as Plugin<Schema>)]));
+/** The plugins for the Designer: the same as for generating, with the right panel adjusted. */
+export const designerPlugins = Object.fromEntries(Object.entries(plugins).map(([name, p]) => [name, withPanel(p as Plugin<Schema>)]));
