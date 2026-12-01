@@ -1,5 +1,5 @@
 import { lazy, type ComponentType } from 'react'
-import { CredentialsMark, MergeMark } from './appIcons.tsx'
+import { CredentialsMark, DiplomaMark, MergeMark } from './appIcons.tsx'
 
 /** Props every app receives: the rest of the route after the app's own path. */
 export interface AppProps {
@@ -34,5 +34,12 @@ export const APPS: AppInfo[] = [
     description: 'Generate printable PDFs with contest login credentials from a CSV.',
     icon: CredentialsMark,
     component: lazy(() => import('./credentials/App.tsx')),
+  },
+  {
+    path: 'diplomator',
+    name: 'Diplomator',
+    description: 'Generate the medal and participation diplomas of the national final from the ranking.',
+    icon: DiplomaMark,
+    component: lazy(() => import('./diplomator/App.tsx')),
   },
 ]

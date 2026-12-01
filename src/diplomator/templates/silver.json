@@ -1,0 +1,144 @@
+{
+  "name": "Plata",
+  "schemas": [
+    {
+      "name": "titulo",
+      "type": "text",
+      "content": "CERTIFICADO DE RECONOCIMIENTO",
+      "position": {
+        "x": 20,
+        "y": 52.56
+      },
+      "width": 239.4,
+      "height": 16.79,
+      "alignment": "center",
+      "verticalAlignment": "middle",
+      "fontSize": 34,
+      "lineHeight": 1,
+      "characterSpacing": 0,
+      "fontColor": "#141414",
+      "backgroundColor": "",
+      "fontName": "Merriweather-Bold",
+      "readOnly": true,
+      "dynamicFontSize": {
+        "min": 17,
+        "max": 34,
+        "fit": "horizontal"
+      }
+    },
+    {
+      "name": "introduccion",
+      "type": "text",
+      "content": "Se otorga el presente certificado a",
+      "position": {
+        "x": 20,
+        "y": 77.24
+      },
+      "width": 239.4,
+      "height": 7.41,
+      "alignment": "center",
+      "verticalAlignment": "middle",
+      "fontSize": 15,
+      "lineHeight": 1,
+      "characterSpacing": 0,
+      "fontColor": "#141414",
+      "backgroundColor": "",
+      "fontName": "Roboto-Light",
+      "readOnly": true
+    },
+    {
+      "name": "nombre",
+      "type": "text",
+      "content": "{name}",
+      "position": {
+        "x": 20,
+        "y": 88.65
+      },
+      "width": 239.4,
+      "height": 13.83,
+      "alignment": "center",
+      "verticalAlignment": "middle",
+      "fontSize": 28,
+      "lineHeight": 1,
+      "characterSpacing": 0,
+      "fontColor": "#141414",
+      "backgroundColor": "",
+      "fontName": "Roboto-Light",
+      "readOnly": true,
+      "dynamicFontSize": {
+        "min": 14,
+        "max": 28,
+        "fit": "horizontal"
+      }
+    },
+    {
+      "name": "reconocimiento",
+      "type": "text",
+      "content": "por haber obtenido **MEDALLA DE PLATA** en la",
+      "position": {
+        "x": 20,
+        "y": 107.56
+      },
+      "width": 239.4,
+      "height": 7.9,
+      "alignment": "center",
+      "verticalAlignment": "middle",
+      "fontSize": 16,
+      "lineHeight": 1,
+      "characterSpacing": 0,
+      "fontColor": "#141414",
+      "backgroundColor": "",
+      "fontName": "Roboto-Light",
+      "readOnly": true,
+      "textFormat": "inline-markdown",
+      "fontVariants": {
+        "bold": "Roboto-Bold"
+      }
+    },
+    {
+      "name": "evento",
+      "type": "text",
+      "content": "{event}",
+      "position": {
+        "x": 20,
+        "y": 117.74
+      },
+      "width": 239.4,
+      "height": 9.38,
+      "alignment": "center",
+      "verticalAlignment": "middle",
+      "fontSize": 19,
+      "lineHeight": 1,
+      "characterSpacing": 0,
+      "fontColor": "#141414",
+      "backgroundColor": "",
+      "fontName": "Roboto-Medium",
+      "readOnly": true,
+      "dynamicFontSize": {
+        "min": 10,
+        "max": 19,
+        "fit": "horizontal"
+      }
+    },
+    {
+      "name": "lugar_fecha",
+      "type": "text",
+      "content": "{place}, {eventDate}",
+      "position": {
+        "x": 20,
+        "y": 135.8
+      },
+      "width": 239.4,
+      "height": 7.41,
+      "alignment": "center",
+      "verticalAlignment": "middle",
+      "fontSize": 15,
+      "lineHeight": 1,
+      "characterSpacing": 0,
+      "fontColor": "#141414",
+      "backgroundColor": "",
+      "fontName": "Roboto-Light",
+      "readOnly": true
+    }
+  ]
+}

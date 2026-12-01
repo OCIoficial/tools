@@ -1,4 +1,4 @@
-import { IconId } from '@tabler/icons-react'
+import { IconCertificate, IconId } from '@tabler/icons-react'
 
 /** Two lines converging into an envelope: many rows → one email each. */
 export function MergeMark({ size = 24 }: { size?: number }) {
@@ -19,4 +19,8 @@ export function MergeMark({ size = 24 }: { size?: number }) {
 
 export function CredentialsMark({ size = 24 }: { size?: number }) {
   return <IconId size={size} stroke={1.75} />
+}
+
+export function DiplomaMark({ size = 24 }: { size?: number }) {
+  return <IconCertificate size={size} stroke={1.75} />
 }

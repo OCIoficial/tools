@@ -1,0 +1,22 @@
+.table {
+  min-width: 480px;
+}
+
+.row[data-active] {
+  background: var(--mantine-primary-color-light);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

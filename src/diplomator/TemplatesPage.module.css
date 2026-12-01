@@ -1,0 +1,56 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.toolbar {
+  flex: none;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.outdated:not(:empty) {
+  padding: 8px 12px 0;
+}
+
+/* The Designer fills the rest of the page and sizes itself to this box. */
+.designer {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.templateLink {
+  cursor: pointer;
+}
+
+/* The delete button of a template shows on hover (or keyboard focus) of its row. */
+.deleteButton {
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+.templateLink:hover .deleteButton,
+.templateLink:focus-within .deleteButton {
+  opacity: 1;
+}
+
+/* Without hover (touch screens), always show it. */
+@media (hover: none) {
+  .deleteButton {
+    opacity: 1;
+  }
+}

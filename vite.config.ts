@@ -9,7 +9,7 @@ import { defineConfig, type Plugin } from 'vite'
  * copy of index.html at each one, so a static host (GitHub Pages) serves the app at every URL
  * without redirects. 404.html covers anything else, and the app sends it to the landing page.
  */
-const ROUTES = ['mailmerge', 'mailmerge/review', 'credentials']
+const ROUTES = ['mailmerge', 'mailmerge/review', 'credentials', 'diplomator', 'diplomator/templates']
 
 function routeCopies(routes: string[]): Plugin {
   return {

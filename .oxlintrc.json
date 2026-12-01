@@ -40,7 +40,7 @@
       }
     },
     {
-      "files": ["src/credentials/**"],
+      "files": ["src/credentials/**", "src/diplomator/**"],
       "rules": {
         "no-restricted-globals": [
           "error",

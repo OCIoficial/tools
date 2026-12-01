@@ -7,6 +7,7 @@ browser (Vite + React + TypeScript + Mantine) and are published on GitHub Pages:
 |---|---|---|
 | [Mail Merge](src/mailmerge) | `/tools/mailmerge/` | Send personalized emails with attachments from a spreadsheet, through Gmail. |
 | [Credentials](src/credentials/README.md) | `/tools/credentials/` | Generate printable PDFs with contest login credentials from a CSV. |
+| [Diplomator](src/diplomator/README.md) | `/tools/diplomator/` | Generate the medal and participation diplomas of the national final. |
 
 The older command-line tools (CMS scripts, the credentials TUI, …) are kept in [`legacy/`](legacy).
 
@@ -24,6 +25,7 @@ src/
   landing/            the page at the root, with a card per app
   mailmerge/          Mail Merge
   credentials/        Credentials
+  diplomator/         Diplomator
 public/<app>/         static files of each app (fonts, sample data, …)
 ```
 

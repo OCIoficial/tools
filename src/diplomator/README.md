@@ -1,0 +1,54 @@
+# Diplomator
+
+Web app to generate the diplomas of the OCI national final: medals (gold, silver, bronze),
+honorable mentions, participation and any other kind of diploma. It runs entirely client side:
+the data never leaves the page.
+
+## Usage
+
+1. **Load participants**: drop a CSV, Excel or LibreOffice file, browse for one, or paste rows
+   anywhere on the page with Ctrl+V (e.g. a range copied from Google Sheets). The rows must be in
+   ranking order.
+2. **Match columns**: drag the columns with the first names and the last names onto their
+   fields (one column with the full name also works). Other columns are ignored. Names are
+   normalized to "Nombre Apellido de la Fuente".
+3. **Templates**: by default the first person gets the gold template, the next 3 silver, the
+   next 6 bronze and everyone else participation. The counts can be changed, and so can the
+   template or the name of anyone (ties, honorable mentions, templates added later).
+4. **Diploma**: the event, place and date, written once for every diploma, and a preview of the
+   diploma of anyone.
+5. **Download**: one PDF with every diploma to print (ordered by template, then ranking), or a
+   `.zip` with one PDF per person (`01 Oro - Nombre.pdf`, …), e.g. to send them with Mail Merge.
+
+### Templates
+
+"Edit templates" opens a visual editor ([pdfme](https://pdfme.com) Designer) at
+`/diplomator/templates/`:
+
+- **Common layer**: logos and signatures, drawn under every template. "Add logo" inserts a logo
+  in the top row and "Add signer" a signer (signature image, line, name and role) at the bottom;
+  each lays out its row again (one centered, several spread across the width).
+- **Templates**: the texts of each kind of diploma. Gold, silver, bronze, honorable mention and
+  participation always exist; others can be added (empty or as a copy), renamed and deleted.
+
+Texts can use `{name}`, `{event}`, `{place}` and `{eventDate}`, and `**bold**` when their format
+is inline markdown. Every box is printed as it is shown in the editor.
+
+Templates are saved in the browser (localStorage) and can be exported and imported as a JSON
+file. The defaults live in [`templates/`](templates): when one of them changes, a template not
+edited in the browser follows it, and one that was edited is kept, with a notice to use the new
+version or keep the edited one.
+
+## Development
+
+See the [repository README](../../README.md) for how to run, test and build the site.
+
+- `lib/templates.ts`: the template model (common layer as pdfme's `staticSchema`) and the defaults.
+- `lib/layout.ts`: the "Add logo" and "Add signer" helpers.
+- `lib/pdfme.ts`: fonts, Designer plugins and PDF generation (`@pdfme/generator`; the print PDF
+  joins one PDF per template with pdf-lib).
+- `TemplatesPage.tsx`: the editor page. The Designer (pdfme + antd) is loaded only there.
+
+Fonts: Roboto and Merriweather Bold (SIL OFL, see `public/diplomator/fonts/OFL.txt`). To change a
+default template, edit it in the app, export the templates and copy its `schemas` into the JSON
+file in `templates/`.

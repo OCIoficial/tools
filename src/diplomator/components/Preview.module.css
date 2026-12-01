@@ -1,0 +1,6 @@
+/* Same size as the viewer showing one landscape letter page. */
+.loading {
+  aspect-ratio: 11 / 8.5;
+  display: grid;
+  place-items: center;
+}
