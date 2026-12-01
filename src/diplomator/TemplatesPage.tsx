@@ -101,7 +101,8 @@ function HelpButton() {
             : the name of each person and the event, place and date written on the main page.
           </Text>
           <Text size="sm">
-            Shift-click or drag a rectangle to select several boxes. <b>Distribute</b> evens out the gaps between them
+            Boxes snap to the page center and edges and to the other boxes while you drag them, also several at
+            once. Shift-click or drag a rectangle to select several boxes. <b>Distribute</b> evens out the gaps between them
             (the outer ones stay put), or across the whole page: handy for a row of logos or signers.
           </Text>
           <Text size="sm">

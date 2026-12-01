@@ -28,6 +28,7 @@ src/
   diplomator/         Diplomator
 public/<app>/         static files of each app (fonts, …)
 public/sample/        sample data shared by Credentials and Diplomator (participants.csv)
+patches/              fixes to dependencies, applied by patch-package after every install
 ```
 
 The apps are independent: neither imports from the other, and each keeps its data in its own
@@ -60,6 +61,15 @@ npm run dev                  # http://localhost:5173
 | `npm run lint` | Oxlint |
 | `npm test` | Unit tests (Vitest) |
 | `npm run preview` | Serves `dist/` locally |
+
+`npm install` also applies `patches/` (`postinstall: patch-package`):
+
+- `@pdfme/ui+6.2.8.patch`: the Diplomator editor snaps to the page center and edges and to the
+  other boxes (edges and centers, also for a group selection), shows snap distances in mm, and
+  drops a distance label when a gap label already measures the same span.
+  pdfme hard-codes these react-moveable options. When upgrading `@pdfme/ui`, check whether the
+  patch still applies (patch-package fails the install if it doesn't) and rename it to the new
+  version. After changing the patch, restart Vite with `--force` so it re-bundles the dependency.
 
 ## Deployment
 

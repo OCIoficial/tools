@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "postinstall": "patch-package",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
@@ -62,6 +63,7 @@
     "fast-check": "^4.10.2",
     "happy-dom": "^21.0.4",
     "oxlint": "^1.90.0",
+    "patch-package": "^8.0.1",
     "postal-mime": "^4.2.1",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",

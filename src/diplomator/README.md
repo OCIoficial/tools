@@ -34,6 +34,11 @@ the data never leaves the page.
 Texts can use `{name}`, `{event}`, `{place}` and `{eventDate}`, and `**bold**` when their format
 is inline markdown. Every box is printed as it is shown in the editor.
 
+While dragging or resizing, boxes snap to the page center and edges, to the edges and centers of
+the other boxes, and to guides dragged out of the rulers. A selection of several boxes snaps as a
+whole, so it can be centered on the page. This comes from a patch to pdfme (see
+[the repository README](../../README.md#development)).
+
 Under Align, the editor has a **Distribute** row: equal gaps between the selected boxes in the
 order they sit on the page (3 or more; the outer ones stay put), or equal gaps across the whole
 page, edges included, like PowerPoint's "Align to Slide" (1 or more).

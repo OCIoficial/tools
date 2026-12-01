@@ -1,0 +1,85 @@
+diff --git a/node_modules/@pdfme/ui/dist/index.js b/node_modules/@pdfme/ui/dist/index.js
+--- a/node_modules/@pdfme/ui/dist/index.js
++++ b/node_modules/@pdfme/ui/dist/index.js
+@@ -205957,6 +205957,24 @@ function renderDashedGuidelines(moveable, guidelines, targetPos, targetRect, Rea
+ 	});
+ 	return rendered;
+ }
++function withoutGapDuplicates(dashed, gaps) {
++	var segment = function(el) {
++		var vertical = String(el.key).indexOf("vertical") === 0;
++		var style = el.props.style;
++		return {
++			vertical,
++			start: parseFloat(vertical ? style.top : style.left),
++			size: parseFloat(vertical ? style.height : style.width)
++		};
++	};
++	var gapSegments = gaps.map(segment);
++	return dashed.filter(function(el) {
++		var a = segment(el);
++		return !gapSegments.some(function(b) {
++			return a.vertical === b.vertical && Math.abs(a.start - b.start) < 1 && Math.abs(a.size - b.size) < 1;
++		});
++	}).concat(gaps);
++}
+ function renderGapGuidelines(moveable, guidelines, targetPos, targetRect, React) {
+ 	var rendered = [];
+ 	["horizontal", "vertical"].forEach(function(type) {
+@@ -206824,7 +206842,7 @@ var Snappable = {
+ 			bounds: boundMap,
+ 			innerBounds: innerBoundMap
+ 		}, true);
+-		return __spreadArray$1(__spreadArray$1(__spreadArray$1(__spreadArray$1(__spreadArray$1(__spreadArray$1([], __read(renderDashedGuidelines(moveable, elementGuidelines, [minLeft, minTop], targetRect, React)), false), __read(renderGapGuidelines(moveable, gapGuidelines, [minLeft, minTop], targetRect, React)), false), __read(renderGuidelines(moveable, "horizontal", horizontalGuidelines, [targetLeft, targetTop], targetRect, React)), false), __read(renderGuidelines(moveable, "vertical", verticalGuidelines, [targetLeft, targetTop], targetRect, React)), false), __read(renderSnapPoses(moveable, "horizontal", horizontalSnapPoses, minLeft, targetTop, width, 0, React)), false), __read(renderSnapPoses(moveable, "vertical", verticalSnapPoses, minTop, targetLeft, height, 1, React)), false);
++		return __spreadArray$1(__spreadArray$1(__spreadArray$1(__spreadArray$1(__spreadArray$1([], __read(withoutGapDuplicates(renderDashedGuidelines(moveable, elementGuidelines, [minLeft, minTop], targetRect, React), renderGapGuidelines(moveable, gapGuidelines, [minLeft, minTop], targetRect, React))), false), __read(renderGuidelines(moveable, "horizontal", horizontalGuidelines, [targetLeft, targetTop], targetRect, React)), false), __read(renderGuidelines(moveable, "vertical", verticalGuidelines, [targetLeft, targetTop], targetRect, React)), false), __read(renderSnapPoses(moveable, "horizontal", horizontalSnapPoses, minLeft, targetTop, width, 0, React)), false), __read(renderSnapPoses(moveable, "vertical", verticalSnapPoses, minTop, targetLeft, height, 1, React)), false);
+ 	},
+ 	dragStart: function(moveable, e) {
+ 		moveable.state.snapRenderInfo = {
+@@ -214638,6 +214656,14 @@ var Moveable$1 = /* @__PURE__ */ function(_super) {
+ //#endregion
+ //#region src/components/Designer/Canvas/Moveable.tsx
+ var baseClassName = "pdfme-moveable";
++var SNAP_DIRECTIONS = {
++	left: true,
++	top: true,
++	right: true,
++	bottom: true,
++	center: true,
++	middle: true
++};
+ var MoveableView = Moveable$1;
+ var Moveable = (props, ref) => {
+ 	const { token } = theme.useToken();
+@@ -214672,6 +214698,10 @@ var Moveable = (props, ref) => {
+ 		bounds: props.bounds,
+ 		horizontalGuidelines: props.horizontalGuidelines,
+ 		verticalGuidelines: props.verticalGuidelines,
++		elementGuidelines: props.elementGuidelines,
++		snapDirections: SNAP_DIRECTIONS,
++		elementSnapDirections: SNAP_DIRECTIONS,
++		snapDistFormat: (px) => String(Math.round(px / 3.7795275591 * 10) / 10),
+ 		keepRatio: props.keepRatio,
+ 		onRotate: props.onRotate,
+ 		onRotateEnd: props.onRotateEnd,
+@@ -216094,8 +216124,19 @@ var Canvas = (props, ref) => {
+ 						bottom: paperSize.height,
+ 						right: paperSize.width
+ 					},
+-					horizontalGuidelines: getGuideLines(horizontalGuides.current, index),
+-					verticalGuidelines: getGuideLines(verticalGuides.current, index),
++					horizontalGuidelines: [
++						0,
++						paperSize.height / 2,
++						paperSize.height,
++						...getGuideLines(horizontalGuides.current, index) || []
++					],
++					verticalGuidelines: [
++						0,
++						paperSize.width / 2,
++						paperSize.width,
++						...getGuideLines(verticalGuides.current, index) || []
++					],
++					elementGuidelines: (schemasList[index] || []).filter((s) => !activeElements.some((ae) => ae.id === s.id)).map((s) => document.getElementById(s.id)).filter(Boolean),
+ 					keepRatio,
+ 					rotatable,
+ 					onDrag,
