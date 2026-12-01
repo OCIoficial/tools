@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { align, distribute, type Box, type Move } from "./arrange";
 import { assignTemplates, DEFAULT_COUNTS, templateByRank } from "./awards";
 import { addLogo, addSigner } from "./layout";
 import { formatName, pdfFileNames } from "./names";
@@ -153,5 +154,35 @@ describe("old variable names", () => {
       place: "VALPARAÍSO",
       eventDate: "1 DE ENERO",
     });
+  });
+});
+
+describe("align and distribute", () => {
+  const page = { width: 200, height: 100 };
+  const box = (id: string, x: number, width: number, y = 0, height = 10): Box => ({ id, x, y, width, height });
+  const xs = (moves: Move[]) => Object.fromEntries(moves.map((m) => [m.id, m.value]));
+
+  it("aligns one box to the page and several to the selection", () => {
+    expect(xs(align([box("a", 10, 20)], "center", page))).toEqual({ a: 90 });
+    expect(xs(align([box("a", 10, 20), box("b", 50, 40)], "right", page))).toEqual({ a: 70, b: 50 });
+  });
+
+  it("distributes between the outer boxes in page order, not creation order", () => {
+    // Created c, a, b but laid out a, b, c from left to right.
+    const moves = distribute([box("c", 150, 30), box("a", 0, 10), box("b", 20, 20)], "horizontal", "selection", page);
+    // Span 0..180, boxes take 60: two gaps of 60.
+    expect(xs(moves)).toEqual({ a: 0, b: 70, c: 150 });
+    expect(distribute([box("a", 0, 10), box("b", 20, 20)], "horizontal", "selection", page)).toEqual([]);
+  });
+
+  it("distributes across the page with gaps at the edges too", () => {
+    expect(xs(distribute([box("a", 0, 20)], "horizontal", "page", page))).toEqual({ a: 90 });
+    // Two signers of 80 on 200: three gaps of 13.33.
+    expect(xs(distribute([box("b", 120, 80), box("a", 5, 80)], "horizontal", "page", page))).toEqual({ a: 13.33, b: 106.67 });
+    const vertical = distribute([box("a", 0, 10, 0, 20), box("b", 0, 10, 5, 20)], "vertical", "page", page);
+    expect(vertical).toEqual([
+      { id: "a", axis: "y", value: 20 },
+      { id: "b", axis: "y", value: 60 },
+    ]);
   });
 });

@@ -101,6 +101,10 @@ function HelpButton() {
             : the name of each person and the event, place and date written on the main page.
           </Text>
           <Text size="sm">
+            Shift-click or drag a rectangle to select several boxes. <b>Distribute</b> evens out the gaps between them
+            (the outer ones stay put), or across the whole page: handy for a row of logos or signers.
+          </Text>
+          <Text size="sm">
             For <b>bold</b> words inside a text, set its format to inline markdown and write <Code>**bold**</Code>.
           </Text>
           <Text size="sm">
@@ -133,13 +137,17 @@ export default function TemplatesPage() {
     let designer: Designer | null = null;
     let cancelled = false;
     (async () => {
-      const [{ Designer }, { loadFonts, plugins }] = await Promise.all([import("@pdfme/ui"), import("./lib/pdfme")]);
+      const [{ Designer }, { loadFonts }, { designerPlugins }] = await Promise.all([
+        import("@pdfme/ui"),
+        import("./lib/pdfme"),
+        import("./lib/designerPlugins"),
+      ]);
       const font = await loadFonts();
       if (cancelled || !containerRef.current) return;
       designer = new Designer({
         domContainer: containerRef.current,
         template: designerTemplate(currentRef.current),
-        plugins,
+        plugins: designerPlugins,
         options: { font, lang: "en", theme: { token: { colorPrimary: "#228be6" } } },
       });
       designer.onChangeTemplate((t) => setSchemas(currentRef.current, t.schemas[0] ?? []));

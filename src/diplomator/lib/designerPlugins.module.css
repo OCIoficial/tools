@@ -1,0 +1,74 @@
+/* Looks like the antd buttons pdfme draws (Space.Compact of default Buttons). */
+.root {
+  /* antd's default tokens; --primary comes from the Designer theme. */
+  --border: #d9d9d9;
+  --radius: 6px;
+  --text: rgba(0, 0, 0, 0.88);
+  --disabled-text: rgba(0, 0, 0, 0.25);
+  --disabled-bg: rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.label {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.group {
+  display: inline-flex;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 7px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.button + .button {
+  margin-left: -1px;
+}
+
+.button:first-child {
+  border-start-start-radius: var(--radius);
+  border-end-start-radius: var(--radius);
+}
+
+.button:last-child {
+  border-start-end-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
+
+.button:not(:disabled):hover,
+.button:focus-visible {
+  position: relative;
+  z-index: 1;
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: none;
+}
+
+.button:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}

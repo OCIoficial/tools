@@ -34,6 +34,10 @@ the data never leaves the page.
 Texts can use `{name}`, `{event}`, `{place}` and `{eventDate}`, and `**bold**` when their format
 is inline markdown. Every box is printed as it is shown in the editor.
 
+Under Align, the editor has a **Distribute** row: equal gaps between the selected boxes in the
+order they sit on the page (3 or more; the outer ones stay put), or equal gaps across the whole
+page, edges included, like PowerPoint's "Align to Slide" (1 or more).
+
 Templates are saved in the browser (localStorage) and can be exported and imported as a JSON
 file. The defaults live in [`templates/`](templates): when one of them changes, a template not
 edited in the browser follows it, and one that was edited is kept, with a notice to use the new
@@ -45,7 +49,9 @@ See the [repository README](../../README.md) for how to run, test and build the 
 
 - `lib/templates.ts`: the template model (common layer as pdfme's `staticSchema`) and the defaults.
 - `lib/layout.ts`: the "Add logo" and "Add signer" helpers.
-- `lib/pdfme.ts`: fonts, Designer plugins and PDF generation (`@pdfme/generator`; the print PDF
+- `lib/arrange.ts` and `lib/designerPlugins.ts`: the Align/Distribute buttons. pdfme draws plugin
+  fields after its own, but one named `align` replaces its Align row in place.
+- `lib/pdfme.ts`: fonts, plugins and PDF generation (`@pdfme/generator`; the print PDF
   joins one PDF per template with pdf-lib).
 - `TemplatesPage.tsx`: the editor page. The Designer (pdfme + antd) is loaded only there.
 
