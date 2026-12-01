@@ -14,8 +14,8 @@ function capitalizeWord(word: string): string {
 }
 
 /**
- * Normalizes the capitalization of a name: "BRAULIO ismael peña DE LA fuente" →
- * "Braulio Ismael Peña de la Fuente".
+ * Normalizes the capitalization of a name: "VALENTINA andrea rojas DE LA fuente" →
+ * "Valentina Andrea Rojas de la Fuente".
  */
 export function formatName(name: string): string {
   return name

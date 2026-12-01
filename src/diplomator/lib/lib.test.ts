@@ -40,7 +40,7 @@ describe("templates by ranking", () => {
 
 describe("names", () => {
   it("normalizes capitalization, keeping Spanish particles in lower case", () => {
-    expect(formatName("  BRAULIO ismael   peña DE LA fuente ")).toBe("Braulio Ismael Peña de la Fuente");
+    expect(formatName("  VALENTINA andrea   rojas DE LA fuente ")).toBe("Valentina Andrea Rojas de la Fuente");
     expect(formatName("de la cruz josé")).toBe("De la Cruz José");
     expect(formatName("o'higgins riquelme-soto")).toBe("O'Higgins Riquelme-Soto");
   });

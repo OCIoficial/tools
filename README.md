@@ -26,7 +26,8 @@ src/
   mailmerge/          Mail Merge
   credentials/        Credentials
   diplomator/         Diplomator
-public/<app>/         static files of each app (fonts, sample data, …)
+public/<app>/         static files of each app (fonts, …)
+public/sample/        sample data shared by Credentials and Diplomator (participants.csv)
 ```
 
 The apps are independent: neither imports from the other, and each keeps its data in its own

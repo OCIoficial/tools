@@ -15,8 +15,9 @@ export function InputPanel({ onFile, onText, compact }: Props) {
   const [dragOver, setDragOver] = useState(false);
 
   const loadSample = async () => {
-    const res = await fetch(`${import.meta.env.BASE_URL}diplomator/sample.csv`);
-    onText(await res.text(), "sample.csv");
+    // Shared with Credentials (public/sample/), in ranking order (Puntaje).
+    const res = await fetch(`${import.meta.env.BASE_URL}sample/participants.csv`);
+    onText(await res.text(), "participants.csv");
   };
 
   return (
