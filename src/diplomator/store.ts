@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { Presentation } from "./google/index.ts";
 import { EMPTY_MAPPING, type Mapping } from "./lib/fields";
 import { autoMap, detectHeader, parseTable, readFile, type Rows } from "./lib/table";
 
@@ -19,6 +20,8 @@ interface State {
   nameOverrides: Record<number, string>;
   /** Rank of the person shown in the preview. */
   preview: number;
+  /** The presentation the winner slides were last added to, to update them again. */
+  slidesTarget: Presentation | null;
   error: string | null;
 }
 
@@ -30,6 +33,7 @@ export const useStore = create<State>(() => ({
   awardOverrides: {},
   nameOverrides: {},
   preview: 0,
+  slidesTarget: null,
   error: null,
 }));
 
@@ -71,6 +75,7 @@ export function setHasHeader(hasHeader: boolean) {
 export const setMapping = (mapping: Mapping) => setData({ mapping });
 export const setError = (error: string | null) => set({ error });
 export const setPreview = (preview: number) => set({ preview });
+export const setSlidesTarget = (slidesTarget: Presentation | null) => set({ slidesTarget });
 
 export function setAward(rank: number, award: string | null) {
   set((s) => {

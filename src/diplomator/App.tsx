@@ -29,11 +29,12 @@ import { ColumnMapper } from "./components/ColumnMapper";
 import { InputPanel } from "./components/InputPanel";
 import { OutdatedAlert } from "./components/OutdatedAlert";
 import { Preview } from "./components/Preview";
+import { SlidesPanel } from "./components/SlidesPanel";
 import { assignTemplates } from "./lib/awards";
 import { FIELDS } from "./lib/fields";
 import { formatName, pdfFileNames, safeFileName } from "./lib/names";
 import type { DiplomaGroup } from "./lib/pdfme";
-import { columnNames, dataRows, rowNames } from "./lib/table";
+import { columnNames, dataRows, namedRows } from "./lib/table";
 import type { Variables } from "./lib/templates";
 import { setCounts, setEvent, useSettings } from "./settings";
 import {
@@ -156,7 +157,13 @@ function MainPage() {
     [columns, body],
   );
   const mapped = mapping.firstName !== null || mapping.lastName !== null;
-  const names = useMemo(() => (mapped ? rowNames(body, mapping).map(formatName) : []), [mapped, body, mapping]);
+  const named = useMemo(() => (mapped ? namedRows(body, mapping) : []), [mapped, body, mapping]);
+  const names = useMemo(() => named.map((r) => formatName(r.name)), [named]);
+  const personRows = useMemo(() => named.map((r) => r.row), [named]);
+  const nameColumns = useMemo(
+    () => [mapping.firstName, mapping.lastName].filter((i): i is number => i !== null),
+    [mapping],
+  );
   const people = useMemo<Person[]>(() => {
     const assigned = assignTemplates(names.length, counts, awardOverrides, (id) => byId.has(id));
     return names.map((autoName, rank) => ({
@@ -411,8 +418,20 @@ function MainPage() {
               </Step>
             )}
 
+            {people.length > 0 && (
+              <Step num={6} title="Winner slides">
+                <SlidesPanel
+                  people={people}
+                  rows={personRows}
+                  templates={templates}
+                  columns={columns}
+                  nameColumns={nameColumns}
+                />
+              </Step>
+            )}
+
             <Text size="sm" c="dimmed" ta="center">
-              Your data never leaves this page.{" "}
+              Your data never leaves this page, except the winners you add to Google Slides.{" "}
               <Anchor href="https://github.com/OCIoficial/tools/tree/main/src/diplomator" size="sm">
                 Source
               </Anchor>

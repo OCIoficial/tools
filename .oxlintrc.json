@@ -32,14 +32,6 @@
   },
   "overrides": [
     {
-      "files": ["src/**/google/**"],
-      "rules": {
-        "no-restricted-globals": "off",
-        "no-restricted-properties": "off",
-        "no-restricted-imports": "off"
-      }
-    },
-    {
       "files": ["src/credentials/**", "src/diplomator/**"],
       "rules": {
         "no-restricted-globals": [
@@ -48,6 +40,14 @@
           { "name": "gapi", "message": "Google's scripts are only used in a google/ folder." }
         ],
         "no-restricted-properties": "off"
+      }
+    },
+    {
+      "files": ["src/**/google/**"],
+      "rules": {
+        "no-restricted-globals": "off",
+        "no-restricted-properties": "off",
+        "no-restricted-imports": "off"
       }
     }
   ]

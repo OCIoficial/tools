@@ -6,8 +6,8 @@
 (TypeScript, static site) and published at <https://ocioficial.github.io/tools/>, with one route
 per app (`/tools/mailmerge/`, `/tools/credentials/`). **There is no backend**: all communication
 with Google happens directly from the client. The Google sign-in (`src/shared/google`) is shared
-by every app: Mail Merge reads from Drive and sends with Gmail, and Credentials uploads the
-generated PDFs to Drive.
+by every app: Mail Merge reads from Drive and sends with Gmail, Credentials uploads the
+generated PDFs to Drive, and Diplomator adds the winner slides to a Google Slides presentation.
 
 ## 1. Google Cloud project
 
@@ -23,7 +23,7 @@ generated PDFs to Drive.
 | Scope | Classification | Use |
 |---|---|---|
 | `https://www.googleapis.com/auth/drive.readonly` | Restricted | Read spreadsheets, files and folder trees from Drive (also covers reading through the Sheets API) |
-| `https://www.googleapis.com/auth/drive.file` | Non-sensitive | Credentials: create the PDFs in a folder chosen with the Picker |
+| `https://www.googleapis.com/auth/drive.file` | Non-sensitive | Credentials: create the PDFs in a folder chosen with the Picker. Diplomator: edit, through the Slides API, the presentation chosen with the Picker |
 | `https://www.googleapis.com/auth/gmail.send` | Sensitive | Send the emails |
 
 - The **minimum** permissions are requested: read-only in Drive and send-only in Gmail. Writing to
@@ -31,6 +31,8 @@ generated PDFs to Drive.
   the Picker, instead of the full `drive` scope.
 - `spreadsheets.readonly` is not requested separately, because `drive.readonly` already allows
   reading spreadsheets.
+- `presentations` is not requested either: the Slides API accepts `drive.file`, which reaches
+  only the presentation the user chose in the Picker.
 - If drafts are needed in the future instead of sending directly, `gmail.compose` will have to be
   added (classified as **restricted**; nothing changes in Testing mode) and this document updated.
 - The scopes of every app are listed together in `SCOPES` (`src/shared/google/auth.ts`). An app

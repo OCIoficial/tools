@@ -7,7 +7,7 @@ browser (Vite + React + TypeScript + Mantine) and are published on GitHub Pages:
 |---|---|---|
 | [Mail Merge](src/mailmerge) | `/tools/mailmerge/` | Send personalized emails with attachments from a spreadsheet, through Gmail. |
 | [Credentials](src/credentials/README.md) | `/tools/credentials/` | Generate printable PDFs with contest login credentials from a CSV. |
-| [Diplomator](src/diplomator/README.md) | `/tools/diplomator/` | Generate the medal and participation diplomas of the national final. |
+| [Diplomator](src/diplomator/README.md) | `/tools/diplomator/` | Generate the medal and participation diplomas of the national final, and the slides that announce the winners. |
 
 The older command-line tools (CMS scripts, the credentials TUI, …) are kept in [`legacy/`](legacy).
 

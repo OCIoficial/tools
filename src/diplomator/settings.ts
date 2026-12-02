@@ -1,6 +1,7 @@
 import type { Schema } from "@pdfme/common";
 import { create } from "zustand";
 import { DEFAULT_COUNTS, type MedalCounts } from "./lib/awards";
+import { DEFAULT_SLIDES, type CategorySettings, type SlidesSettings } from "./lib/slides";
 import {
   BUILTIN_IDS,
   COMMON_ID,
@@ -28,11 +29,13 @@ interface Settings {
   templates: DiplomaTemplate[];
   event: EventInfo;
   counts: MedalCounts;
+  /** The slides that announce the winners: what was changed from the defaults. */
+  slides: SlidesSettings;
   /** Why the last save failed (e.g. the images are too large for the browser storage). */
   saveError: string | null;
 }
 
-type Saved = Pick<Settings, "common" | "templates" | "event" | "counts">;
+type Saved = Pick<Settings, "common" | "templates" | "event" | "counts" | "slides">;
 
 const KEY = "oci-diplomator:v1";
 /** Where the app saved its data when it was called "Diplomas"; read if KEY is empty. */
@@ -69,7 +72,7 @@ function migrate(templates: DiplomaTemplate[]): DiplomaTemplate[] {
 }
 
 function load(): Saved {
-  const fresh: Saved = { common: defaultCommon(), templates: defaultTemplates(), event: defaultEvent(), counts: DEFAULT_COUNTS };
+  const fresh: Saved = { common: defaultCommon(), templates: defaultTemplates(), event: defaultEvent(), counts: DEFAULT_COUNTS, slides: DEFAULT_SLIDES };
   try {
     let raw = localStorage.getItem(KEY);
     if (raw === null) {
@@ -88,6 +91,7 @@ function load(): Saved {
       templates: migrate(saved.templates),
       event: { ...fresh.event, ...migrateEvent(saved.event) },
       counts: { ...DEFAULT_COUNTS, ...saved.counts },
+      slides: { ...DEFAULT_SLIDES, ...saved.slides },
     });
   } catch {
     // Unreadable or blocked storage: start from the defaults.
@@ -105,15 +109,16 @@ useSettings.subscribe((state, prev) => {
     state.common === prev.common &&
     state.templates === prev.templates &&
     state.event === prev.event &&
-    state.counts === prev.counts
+    state.counts === prev.counts &&
+    state.slides === prev.slides
   ) {
     return;
   }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    const { common, templates, event, counts } = useSettings.getState();
+    const { common, templates, event, counts, slides } = useSettings.getState();
     try {
-      localStorage.setItem(KEY, JSON.stringify({ common, templates, event, counts }));
+      localStorage.setItem(KEY, JSON.stringify({ common, templates, event, counts, slides }));
       if (useSettings.getState().saveError) set({ saveError: null });
     } catch (e) {
       set({ saveError: e instanceof Error ? e.message : String(e) });
@@ -148,6 +153,15 @@ export function keepMine(id: string) {
 export const setEvent = (change: Partial<EventInfo>) => set((s) => ({ event: { ...s.event, ...change } }));
 export const setCounts = (counts: MedalCounts) => set({ counts });
 
+/** Changes the slides of one category (template). */
+export function setSlideCategory(id: string, change: Partial<CategorySettings>) {
+  set((s) => ({
+    slides: { ...s.slides, categories: { ...s.slides.categories, [id]: { ...s.slides.categories[id], ...change } } },
+  }));
+}
+
+export const setSlideColumns = (columns: string[]) => set((s) => ({ slides: { ...s.slides, columns } }));
+
 export function setSchemas(id: string, schemas: Schema[]) {
   if (id === COMMON_ID) set((s) => ({ common: { ...s.common, schemas } }));
   else set((s) => ({ templates: s.templates.map((t) => (t.id === id ? { ...t, schemas } : t)) }));
@@ -177,9 +191,15 @@ export function deleteTemplate(id: string) {
   set((s) => ({ templates: s.templates.filter((t) => t.id !== id) }));
 }
 
-/** Back to the templates, common layer, event and counts of the repo. */
+/** Back to the templates, common layer, event, counts and slides of the repo. */
 export function resetSettings() {
-  set({ common: defaultCommon(), templates: defaultTemplates(), event: defaultEvent(), counts: DEFAULT_COUNTS });
+  set({
+    common: defaultCommon(),
+    templates: defaultTemplates(),
+    event: defaultEvent(),
+    counts: DEFAULT_COUNTS,
+    slides: DEFAULT_SLIDES,
+  });
 }
 
 /** The templates and the common layer, to save as a file. */

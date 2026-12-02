@@ -114,9 +114,16 @@ const clean = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
  * mapped columns are joined, so a single "full name" column works too.
  */
 export function rowNames(rows: Rows, mapping: Mapping): string[] {
+  return namedRows(rows, mapping).map((r) => r.name);
+}
+
+/** Like rowNames, with the row each name comes from (for its other columns). */
+export function namedRows(rows: Rows, mapping: Mapping): { name: string; row: string[] }[] {
   const get = (row: string[], k: FieldKey) => {
     const i = mapping[k];
     return i === null ? "" : clean(row[i]);
   };
-  return rows.map((row) => `${get(row, "firstName")} ${get(row, "lastName")}`.trim()).filter(Boolean);
+  return rows
+    .map((row) => ({ name: `${get(row, "firstName")} ${get(row, "lastName")}`.trim(), row }))
+    .filter((r) => r.name);
 }

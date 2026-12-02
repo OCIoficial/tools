@@ -1,8 +1,9 @@
 # Diplomator
 
 Web app to generate the diplomas of the OCI national final: medals (gold, silver, bronze),
-honorable mentions, participation and any other kind of diploma. It runs entirely client side:
-the data never leaves the page.
+honorable mentions, participation and any other kind of diploma, and the slides that announce
+the winners at the ceremony. It runs entirely client side: the data never leaves the page, except
+the winners sent to Google Slides when adding the slides to a presentation.
 
 ## Usage
 
@@ -19,6 +20,29 @@ the data never leaves the page.
    diploma of anyone.
 5. **Download**: one PDF with every diploma to print (ordered by template, then ranking), or a
    `.zip` with one PDF per person (`01 Oro - Nombre.pdf`, …), e.g. to send them with Mail Merge.
+6. **Winner slides**: slides to project the winners at the ceremony, added at the end of a Google
+   Slides presentation (sign in with Google and choose it with the Picker). See below.
+
+### Winner slides
+
+The slides go from the lowest award to the highest (templates added in the app, participation,
+honorable mention, bronze, silver, gold), in ranking order within each one. Each category can be
+left out and has its own title ("Medalla de Oro", …) and most people per slide (by default 4
+participation, 3 honorable mentions, 3 bronze, 1 silver, 1 gold). A category that doesn't divide
+evenly is split into even slides: 7 bronze medals by 3 are 3, 2, 2.
+
+Under each name, the slides can show other columns of the spreadsheet (e.g. the school), chosen
+by their header.
+
+The layout is fixed (title, a short accent line and the names) and the preview shows it. The
+slides use the blank layout of the presentation's theme (of the master of its last slide), so
+they get its background, fonts and text colors. The accent line is gold, silver or bronze for the
+medals and the theme's accent color for the rest.
+
+Every slide Diplomator creates has an id starting with `diplomator_`. Adding the slides again
+first deletes those, so fixing a name and generating again leaves no duplicates; slides made by
+hand (even duplicated from a generated one) are not touched. Everything is sent in one batch: if
+something fails, the presentation is left as it was.
 
 ### Templates
 
@@ -63,6 +87,9 @@ See the [repository README](../../README.md) for how to run, test and build the 
 - `lib/pdfme.ts`: fonts, plugins and PDF generation (`@pdfme/generator`; the print PDF
   joins one PDF per template with pdf-lib).
 - `TemplatesPage.tsx`: the editor page. The Designer (pdfme + antd) is loaded only there.
+- `lib/slides.ts`: which winners go on which slide, and where on the slide.
+  `google/slides.ts` turns that into Google Slides API requests (the only Google access of the
+  app; see [docs/google-access.md](../../docs/google-access.md)).
 
 Fonts: Roboto and Merriweather Bold (SIL OFL, see `public/diplomator/fonts/OFL.txt`). To change a
 default template, edit it in the app, export the templates and copy its `schemas` into the JSON

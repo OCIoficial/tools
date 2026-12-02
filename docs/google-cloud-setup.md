@@ -16,6 +16,7 @@ root [README](../README.md)).
    - Google Sheets API
    - Gmail API
    - Google Picker API
+   - Google Slides API (Diplomator adds the winner slides to a presentation)
 
 ## 2. Configure the consent screen (Google Auth Platform)
 
