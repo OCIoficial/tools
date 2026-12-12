@@ -12,16 +12,20 @@ const person = (name: string, template: string, details: string[] = []) => ({ na
 describe("slide requests", () => {
   const page = { width: 9144000, height: 5143500 };
 
-  it("creates marked slides on the given layout, with the medal color", () => {
+  it("creates marked slides on the given layout, with a gray band and a frame", () => {
     const slides = planSlides([person("Ana", "gold", ["Liceo A"])], TEMPLATES, DEFAULT_SLIDES);
     const requests = slideRequests(slides, page, "layout1", "run") as Record<string, any>[];
     const create = requests[0].createSlide;
     expect(create.objectId.startsWith(GENERATED_PREFIX)).toBe(true);
     expect(create.slideLayoutReference).toEqual({ layoutId: "layout1" });
     const texts = requests.filter((r) => r.insertText).map((r) => r.insertText.text);
-    expect(texts).toEqual(["Medalla de Oro", "Ana\nLiceo A"]);
-    const fill = requests.find((r) => r.updateShapeProperties?.shapeProperties.shapeBackgroundFill);
-    expect(fill?.updateShapeProperties.shapeProperties.shapeBackgroundFill.solidFill.color.rgbColor).toBeDefined();
+    expect(texts).toEqual(["🥇 MEDALLA DE ORO", "Ana\nLiceo A"]);
+    const shapes = requests.filter((r) => r.updateShapeProperties?.shapeProperties.outline);
+    expect(shapes.map((r) => r.updateShapeProperties.objectId.slice(-2))).toEqual(["_h", "_f"]);
+    expect(shapes[0].updateShapeProperties.shapeProperties.shapeBackgroundFill.solidFill.color.rgbColor).toBeDefined();
+    expect(shapes[1].updateShapeProperties.shapeProperties.outline.outlineFill).toBeDefined();
+    const title = requests.find((r) => r.updateParagraphStyle?.objectId.endsWith("_t"));
+    expect(title?.updateParagraphStyle.style.alignment).toBe("START");
     // Ids are unique and valid for the Slides API.
     const ids = requests.flatMap((r) => [r.createSlide?.objectId, r.createShape?.objectId]).filter(Boolean);
     expect(new Set(ids).size).toBe(ids.length);
@@ -38,8 +42,6 @@ describe("slide requests", () => {
       [0, 11, true],
       [12, 17, false],
     ]);
-    // Other categories use the theme's accent.
-    expect(JSON.stringify(requests)).toContain('"themeColor":"ACCENT1"');
   });
 });
 

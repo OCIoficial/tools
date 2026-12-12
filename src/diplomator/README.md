@@ -27,17 +27,17 @@ the winners sent to Google Slides when adding the slides to a presentation.
 
 The slides go from the lowest award to the highest (templates added in the app, participation,
 honorable mention, bronze, silver, gold), in ranking order within each one. Each category can be
-left out and has its own title ("Medalla de Oro", …) and most people per slide (by default 4
+left out and has its own title ("🥇 Medalla de Oro", …) and most people per slide (by default 4
 participation, 3 honorable mentions, 3 bronze, 1 silver, 1 gold). A category that doesn't divide
 evenly is split into even slides: 7 bronze medals by 3 are 3, 2, 2.
 
 Under each name, the slides can show other columns of the spreadsheet (e.g. the school), chosen
 by their header.
 
-The layout is fixed (title, a short accent line and the names) and the preview shows it. The
-slides use the blank layout of the presentation's theme (of the master of its last slide), so
-they get its background, fonts and text colors. The accent line is gold, silver or bronze for the
-medals and the theme's accent color for the rest.
+The layout is fixed and the preview shows it: the title in capitals (in Oswald) on a light gray
+band across the top, and the names centered inside a thin gray frame. The slides use the blank
+layout of the presentation's theme (of the master of its last slide), so they get its background,
+the font of the names and the text colors.
 
 Every slide Diplomator creates has an id starting with `diplomator_`. Adding the slides again
 first deletes those, so fixing a name and generating again leaves no duplicates; slides made by

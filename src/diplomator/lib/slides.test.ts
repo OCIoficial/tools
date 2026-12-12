@@ -64,10 +64,10 @@ describe("planSlides", () => {
     const slides = planSlides(people, TEMPLATES, DEFAULT_SLIDES);
     expect(slides.map((s) => [s.title, s.winners.map((w) => w.name)])).toEqual([
       ["Participación", ["Eli"]],
-      ["Medalla de Bronce", ["Dani"]],
-      ["Medalla de Plata", ["Bea"]],
-      ["Medalla de Plata", ["Carla"]],
-      ["Medalla de Oro", ["Ana"]],
+      ["🥉 Medalla de Bronce", ["Dani"]],
+      ["🥈 Medalla de Plata", ["Bea"]],
+      ["🥈 Medalla de Plata", ["Carla"]],
+      ["🥇 Medalla de Oro", ["Ana"]],
     ]);
   });
 

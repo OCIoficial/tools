@@ -1,14 +1,17 @@
 import { AuthError, loadPicker, pick } from '../../shared/google/index.ts'
 import {
-  ACCENT_BOX,
-  MEDAL_ACCENTS,
+  FRAME_BOX,
+  FRAME_COLOR,
+  HEADER_BOX,
+  HEADER_COLOR,
+  slideTitle,
   TITLE_BOX,
+  TITLE_FONT,
   TITLE_SIZE,
   winnerBoxes,
   type Box,
   type PlannedSlide,
 } from '../lib/slides.ts'
-import type { BuiltinId } from '../lib/templates.ts'
 
 export interface Presentation {
   id: string
@@ -93,8 +96,6 @@ export function blankLayout(data: PresentationData): string {
   return blank.objectId
 }
 
-type Color = { rgbColor: { red: number; green: number; blue: number } } | { themeColor: string }
-
 /** The Slides API requests that add the slides at the end of a presentation of this size (EMU). */
 export function slideRequests(
   slides: PlannedSlide[],
@@ -128,8 +129,17 @@ export function slideRequests(
     })
   }
 
-  /** A centered text box; each paragraph with its size, and the first one bold. */
-  const text = (slideId: string, objectId: string, box: Box, paragraphs: { text: string; size: number }[]) => {
+  /**
+   * A text box; each paragraph with its size, and the first one bold. Centered, or aligned to
+   * the left with `left`.
+   */
+  const text = (
+    slideId: string,
+    objectId: string,
+    box: Box,
+    paragraphs: { text: string; size: number }[],
+    options: { left?: boolean; font?: string } = {},
+  ) => {
     const parts = paragraphs.filter((p) => p.text.trim())
     if (parts.length === 0) return
     shape(slideId, objectId, 'TEXT_BOX', box)
@@ -140,8 +150,8 @@ export function slideRequests(
         updateTextStyle: {
           objectId,
           textRange: { type: 'FIXED_RANGE', startIndex: start, endIndex: start + p.text.length },
-          style: { fontSize: pt(p.size), bold: i === 0 },
-          fields: 'fontSize,bold',
+          style: { fontSize: pt(p.size), bold: i === 0, ...(options.font && { fontFamily: options.font }) },
+          fields: options.font ? 'fontSize,bold,fontFamily' : 'fontSize,bold',
         },
       })
       start += p.text.length + 1
@@ -151,7 +161,7 @@ export function slideRequests(
         updateParagraphStyle: {
           objectId,
           textRange: { type: 'ALL' },
-          style: { alignment: 'CENTER' },
+          style: { alignment: options.left ? 'START' : 'CENTER' },
           fields: 'alignment',
         },
       },
@@ -168,19 +178,34 @@ export function slideRequests(
   slides.forEach((slide, i) => {
     const slideId = `${GENERATED_PREFIX}${run}_${i}`
     requests.push({ createSlide: { objectId: slideId, slideLayoutReference: { layoutId } } })
-    text(slideId, `${slideId}_t`, TITLE_BOX, [{ text: slide.title, size: TITLE_SIZE }])
-
-    const medal = MEDAL_ACCENTS[slide.templateId as BuiltinId]
-    const color: Color = medal ? { rgbColor: medal } : { themeColor: 'ACCENT1' }
-    shape(slideId, `${slideId}_a`, 'RECTANGLE', ACCENT_BOX)
+    shape(slideId, `${slideId}_h`, 'RECTANGLE', HEADER_BOX)
     requests.push({
       updateShapeProperties: {
-        objectId: `${slideId}_a`,
+        objectId: `${slideId}_h`,
         shapeProperties: {
-          shapeBackgroundFill: { solidFill: { color } },
+          shapeBackgroundFill: { solidFill: { color: { rgbColor: HEADER_COLOR } } },
           outline: { propertyState: 'NOT_RENDERED' },
         },
         fields: 'shapeBackgroundFill.solidFill.color,outline.propertyState',
+      },
+    })
+    text(slideId, `${slideId}_t`, TITLE_BOX, [{ text: slideTitle(slide.title), size: TITLE_SIZE }], {
+      left: true,
+      font: TITLE_FONT,
+    })
+
+    shape(slideId, `${slideId}_f`, 'RECTANGLE', FRAME_BOX)
+    requests.push({
+      updateShapeProperties: {
+        objectId: `${slideId}_f`,
+        shapeProperties: {
+          shapeBackgroundFill: { propertyState: 'NOT_RENDERED' },
+          outline: {
+            outlineFill: { solidFill: { color: { rgbColor: FRAME_COLOR } } },
+            weight: { magnitude: 1, unit: 'PT' },
+          },
+        },
+        fields: 'shapeBackgroundFill.propertyState,outline.outlineFill.solidFill.color,outline.weight',
       },
     })
 

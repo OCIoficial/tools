@@ -49,6 +49,15 @@
   line-height: 1.15;
 }
 
-.accent {
+.title {
   position: absolute;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.shape {
+  position: absolute;
+  box-sizing: border-box;
 }

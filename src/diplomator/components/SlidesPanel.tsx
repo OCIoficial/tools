@@ -4,18 +4,21 @@ import { useMemo, useState } from "react";
 import { AuthError, presentationUrl, useGoogleSlides, type Presentation, type SlidesResult } from "../google/index.ts";
 import { templateColor } from "../lib/awards";
 import {
-  ACCENT_BOX,
   announceOrder,
   categorySettings,
-  MEDAL_ACCENTS,
+  FRAME_BOX,
+  FRAME_COLOR,
+  HEADER_BOX,
+  HEADER_COLOR,
   planSlides,
+  slideTitle,
   TITLE_BOX,
+  TITLE_FONT,
   TITLE_SIZE,
   winnerBoxes,
   type Box,
   type PlannedSlide,
 } from "../lib/slides";
-import type { BuiltinId } from "../lib/templates";
 import { setSlideCategory, setSlideColumns, useSettings } from "../settings";
 import { setError, setSlidesTarget, useStore } from "../store";
 import type { Person } from "./AwardsTable";
@@ -246,22 +249,23 @@ export function SlidesPanel({ people, rows, templates, columns, nameColumns }: P
   );
 }
 
+const rgb = (c: { red: number; green: number; blue: number }) => `rgb(${c.red * 255} ${c.green * 255} ${c.blue * 255})`;
 const box = (b: Box) => ({ left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` });
 /** Font size as a fraction of the page height, for a 16:9 thumbnail (in container width units). */
 const size = (fraction: number) => `${fraction * 100 * (9 / 16)}cqw`;
 
 function SlideThumb({ slide }: { slide: PlannedSlide }) {
-  const medal = MEDAL_ACCENTS[slide.templateId as BuiltinId];
-  const accent = medal
-    ? `rgb(${medal.red * 255} ${medal.green * 255} ${medal.blue * 255})`
-    : "var(--mantine-primary-color-filled)";
   const boxes = winnerBoxes(slide.winners.length);
   return (
     <div className={classes.thumb} aria-label={`${slide.title}: ${slide.winners.map((w) => w.name).join(", ")}`}>
-      <div className={classes.text} style={{ ...box(TITLE_BOX), fontSize: size(TITLE_SIZE), fontWeight: 700 }}>
-        {slide.title}
+      <div className={classes.shape} style={{ ...box(HEADER_BOX), background: rgb(HEADER_COLOR) }} />
+      <div
+        className={classes.title}
+        style={{ ...box(TITLE_BOX), fontSize: size(TITLE_SIZE), fontFamily: `${TITLE_FONT}, "Arial Narrow", sans-serif` }}
+      >
+        {slideTitle(slide.title)}
       </div>
-      <div className={classes.accent} style={{ ...box(ACCENT_BOX), background: accent }} />
+      <div className={classes.shape} style={{ ...box(FRAME_BOX), border: `1px solid ${rgb(FRAME_COLOR)}` }} />
       {slide.winners.map((w, i) => (
         <div key={i} className={classes.text} style={box(boxes[i])}>
           <div style={{ fontSize: size(boxes[i].nameSize), fontWeight: 700 }}>{w.name}</div>

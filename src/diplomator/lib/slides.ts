@@ -26,20 +26,13 @@ export const DEFAULT_SLIDES: SlidesSettings = { categories: {}, columns: [] };
 const BUILTIN_SLIDES: Record<BuiltinId, Omit<CategorySettings, "include">> = {
   participation: { perSlide: 4, title: "Participación" },
   honorable: { perSlide: 3, title: "Mención Honrosa" },
-  bronze: { perSlide: 3, title: "Medalla de Bronce" },
-  silver: { perSlide: 1, title: "Medalla de Plata" },
-  gold: { perSlide: 1, title: "Medalla de Oro" },
+  bronze: { perSlide: 3, title: "🥉 Medalla de Bronce" },
+  silver: { perSlide: 1, title: "🥈 Medalla de Plata" },
+  gold: { perSlide: 1, title: "🥇 Medalla de Oro" },
 };
 
 /** From the lowest award to the highest: the order in which they are announced. */
 const ANNOUNCE_ORDER: BuiltinId[] = ["participation", "honorable", "bronze", "silver", "gold"];
-
-/** Color of the accent of the medals (RGB, 0–1); the other categories use the theme's accent. */
-export const MEDAL_ACCENTS: Partial<Record<BuiltinId, { red: number; green: number; blue: number }>> = {
-  gold: { red: 0.83, green: 0.66, blue: 0.13 },
-  silver: { red: 0.66, green: 0.68, blue: 0.71 },
-  bronze: { red: 0.72, green: 0.45, blue: 0.2 },
-};
 
 /** The settings of a category: the defaults with what was changed in the app. */
 export function categorySettings(id: string, templateName: string, saved: SlidesSettings): CategorySettings {
@@ -126,11 +119,22 @@ export interface WinnerBox extends Box {
   detailSize: number;
 }
 
-export const TITLE_BOX: Box = { x: 0.05, y: 0.06, w: 0.9, h: 0.16 };
-export const TITLE_SIZE = 0.09;
-export const ACCENT_BOX: Box = { x: 0.44, y: 0.225, w: 0.12, h: 0.012 };
-/** Where the names go. */
-const AREA: Box = { x: 0.05, y: 0.29, w: 0.9, h: 0.63 };
+type Rgb = { red: number; green: number; blue: number };
+
+/** A light gray band across the top, with the title in capitals on the left. */
+export const HEADER_BOX: Box = { x: 0, y: 0, w: 1, h: 0.235 };
+export const HEADER_COLOR: Rgb = { red: 0.93, green: 0.93, blue: 0.93 };
+export const TITLE_BOX: Box = { x: 0.04, y: 0, w: 0.92, h: 0.235 };
+export const TITLE_SIZE = 0.08;
+export const TITLE_FONT = "Oswald";
+/** A thin gray frame around the names, overlapping the band a little. */
+export const FRAME_BOX: Box = { x: 0.065, y: 0.23, w: 0.87, h: 0.66 };
+export const FRAME_COLOR: Rgb = { red: 0.5, green: 0.5, blue: 0.5 };
+/** Where the names go, inside the frame. */
+const AREA: Box = { x: 0.085, y: 0.27, w: 0.83, h: 0.58 };
+
+/** The title as shown: in capitals. */
+export const slideTitle = (title: string) => title.toLocaleUpperCase("es");
 
 /**
  * Where each of `n` winners goes: one column up to 4, then two, then three. The cells are
@@ -143,9 +147,9 @@ export function winnerBoxes(n: number): WinnerBox[] {
   const cellW = AREA.w / cols;
   const cellH = AREA.h / rows;
   // A single winner is big; otherwise the size follows the height of the row, capped by the
-  // width of the column so that a long name (~30 letters) fits in one line on a 16:9 page.
-  const nameSize = n === 1 ? 0.12 : Math.min([0.085, 0.055, 0.04][cols - 1], cellH * 0.42);
-  const detailSize = nameSize * 0.55;
+  // width of the column so that a long name (~30 letters, ~40 in one column) fits in one line on a 16:9 page.
+  const nameSize = n === 1 ? 0.09 : Math.min([0.06, 0.045, 0.03][cols - 1], cellH * 0.3);
+  const detailSize = nameSize * 0.75;
   const boxes: WinnerBox[] = [];
   for (let i = 0; i < n; i++) {
     const row = Math.floor(i / cols);
