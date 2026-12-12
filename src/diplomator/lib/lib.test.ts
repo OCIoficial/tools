@@ -34,6 +34,14 @@ describe("templates by ranking", () => {
       "honorable",
     ]);
   });
+  it("gives no template to the excluded people, and their medal to the next ones", () => {
+    expect(assignTemplates(4, { gold: 1, silver: 1, bronze: 0 }, { 1: "honorable" }, all, { 0: true })).toEqual([
+      null,
+      "honorable",
+      "silver",
+      "participation",
+    ]);
+  });
   it("ignores manual changes to templates that no longer exist", () => {
     expect(assignTemplates(2, DEFAULT_COUNTS, { 1: "deleted" }, (id) => id !== "deleted")).toEqual(["gold", "silver"]);
   });

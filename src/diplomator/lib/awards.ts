@@ -32,16 +32,21 @@ export function templateByRank(rank: number, counts: MedalCounts): BuiltinId {
 
 /**
  * The template of each of `n` people ranked in order. A template chosen by hand wins, unless it
- * no longer exists.
+ * no longer exists. The excluded people get none (null) and don't take a medal: the medals go to
+ * the next ones.
  */
 export function assignTemplates(
   n: number,
   counts: MedalCounts,
   overrides: Record<number, string>,
   exists: (id: string) => boolean,
-): string[] {
+  excluded: Record<number, true> = {},
+): (string | null)[] {
+  let position = 0;
   return Array.from({ length: n }, (_, rank) => {
+    if (excluded[rank]) return null;
+    const byRank = templateByRank(position++, counts);
     const chosen = overrides[rank];
-    return chosen !== undefined && exists(chosen) ? chosen : templateByRank(rank, counts);
+    return chosen !== undefined && exists(chosen) ? chosen : byRank;
   });
 }

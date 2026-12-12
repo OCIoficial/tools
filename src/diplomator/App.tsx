@@ -44,6 +44,7 @@ import {
   setAward,
   setError,
   setHasHeader,
+  setIncluded,
   setMapping,
   setName,
   setPreview,
@@ -114,6 +115,7 @@ function MainPage() {
   const mapping = useStore((s) => s.mapping);
   const awardOverrides = useStore((s) => s.awardOverrides);
   const nameOverrides = useStore((s) => s.nameOverrides);
+  const excluded = useStore((s) => s.excluded);
   const preview = useStore((s) => s.preview);
   const error = useStore((s) => s.error);
   const templates = useSettings((s) => s.templates);
@@ -165,26 +167,44 @@ function MainPage() {
     [mapping],
   );
   const people = useMemo<Person[]>(() => {
-    const assigned = assignTemplates(names.length, counts, awardOverrides, (id) => byId.has(id));
+    const assigned = assignTemplates(names.length, counts, awardOverrides, (id) => byId.has(id), excluded);
     return names.map((autoName, rank) => ({
       rank,
       autoName,
       name: nameOverrides[rank] ?? autoName,
-      template: assigned[rank],
+      included: assigned[rank] !== null,
+      template: assigned[rank] ?? "",
       nameEdited: rank in nameOverrides,
       templateEdited: assigned[rank] === awardOverrides[rank],
     }));
-  }, [names, counts, awardOverrides, nameOverrides, byId]);
+  }, [names, counts, awardOverrides, nameOverrides, byId, excluded]);
+  /** The people who get a diploma and a slide. */
+  const included = useMemo(() => people.filter((p) => p.included), [people]);
 
-  // Without data, the preview shows a sample diploma of each template.
+  // Without data, the preview shows a sample diploma of each template. `preview` is the rank of
+  // the person, or the index of the sample.
   const previewOptions = useMemo(
     () =>
-      people.length > 0
-        ? people.map((p) => ({ name: p.name, template: p.template, label: `${p.rank + 1}. ${p.name} — ${byId.get(p.template)?.name}` }))
-        : templates.map((t) => ({ name: SAMPLE_NAME, template: t.id, label: `Sample — ${t.name}` })),
-    [people, templates, byId],
+      included.length > 0
+        ? included.map((p) => ({
+            rank: p.rank,
+            name: p.name,
+            template: p.template,
+            label: `${p.rank + 1}. ${p.name} — ${byId.get(p.template)?.name}`,
+          }))
+        : templates.map((t, i) => ({ rank: i, name: SAMPLE_NAME, template: t.id, label: `Sample — ${t.name}` })),
+    [included, templates, byId],
   );
-  const previewIndex = Math.min(preview, previewOptions.length - 1);
+  const previewIndex = Math.max(
+    0,
+    included.length > 0
+      ? (() => {
+          // The person, or the next one included if they were left out.
+          const i = previewOptions.findIndex((o) => o.rank >= preview);
+          return i === -1 ? previewOptions.length - 1 : i;
+        })()
+      : Math.min(preview, previewOptions.length - 1),
+  );
   const previewItem = previewOptions[previewIndex];
   const previewName = previewItem.name;
   const previewVariables = useMemo<Variables>(() => ({ ...event, name: previewName }), [event, previewName]);
@@ -193,9 +213,9 @@ function MainPage() {
   // Print order: by template (in the order of the list of templates), then by rank.
   const ordered = useMemo(() => {
     const order = new Map(templates.map((t, i) => [t.id, i]));
-    return [...people].sort((a, b) => (order.get(a.template) ?? 0) - (order.get(b.template) ?? 0) || a.rank - b.rank);
-  }, [people, templates]);
-  const emptyNames = people.filter((p) => !p.name.trim()).length;
+    return [...included].sort((a, b) => (order.get(a.template) ?? 0) - (order.get(b.template) ?? 0) || a.rank - b.rank);
+  }, [included, templates]);
+  const emptyNames = included.filter((p) => !p.name.trim()).length;
 
   const run = async (kind: "print" | "zip") => {
     setBusy(kind);
@@ -308,8 +328,9 @@ function MainPage() {
                   people={people}
                   templates={templates}
                   counts={counts}
-                  preview={previewIndex}
+                  preview={included.length > 0 ? previewItem.rank : -1}
                   onCounts={setCounts}
+                  onIncluded={setIncluded}
                   onName={setName}
                   onTemplate={setAward}
                   onPreview={setPreview}
@@ -369,9 +390,9 @@ function MainPage() {
                       className={classes.grow}
                       data={previewOptions.map((o, i) => ({ value: String(i), label: o.label }))}
                       value={String(previewIndex)}
-                      onChange={(v) => v && setPreview(Number(v))}
+                      onChange={(v) => v && setPreview(previewOptions[Number(v)].rank)}
                       allowDeselect={false}
-                      searchable={people.length > 0}
+                      searchable={included.length > 0}
                     />
                     <Button
                       variant="default"
@@ -389,7 +410,8 @@ function MainPage() {
             {people.length > 0 && (
               <Step num={5} title="Download">
                 <Text size="sm" c="dimmed" mb="sm">
-                  {people.length} diplomas, ordered by template and ranking.
+                  {included.length} diplomas, ordered by template and ranking
+                  {included.length < people.length && <> ({people.length - included.length} left out)</>}.
                 </Text>
                 {emptyNames > 0 && (
                   <Alert color="yellow" mb="sm">
@@ -421,7 +443,7 @@ function MainPage() {
             {people.length > 0 && (
               <Step num={6} title="Winner slides">
                 <SlidesPanel
-                  people={people}
+                  people={included}
                   rows={personRows}
                   templates={templates}
                   columns={columns}

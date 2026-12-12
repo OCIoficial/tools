@@ -18,6 +18,8 @@ interface State {
   awardOverrides: Record<number, string>;
   /** Name typed by hand, by rank. */
   nameOverrides: Record<number, string>;
+  /** People left out (unchecked), by rank: they get no diploma and no slide. */
+  excluded: Record<number, true>;
   /** Rank of the person shown in the preview. */
   preview: number;
   /** The presentation the winner slides were last added to, to update them again. */
@@ -32,6 +34,7 @@ export const useStore = create<State>(() => ({
   mapping: EMPTY_MAPPING,
   awardOverrides: {},
   nameOverrides: {},
+  excluded: {},
   preview: 0,
   slidesTarget: null,
   error: null,
@@ -41,7 +44,7 @@ const set = useStore.setState;
 
 /** Changes which rows or columns are read: the manual changes no longer match the people. */
 function setData(data: Partial<State>) {
-  set({ ...data, awardOverrides: {}, nameOverrides: {}, preview: 0 });
+  set({ ...data, awardOverrides: {}, nameOverrides: {}, excluded: {}, preview: 0 });
 }
 
 function loadRows(rows: Rows, source: string) {
@@ -92,6 +95,18 @@ export function setName(rank: number, name: string | null) {
     if (name === null) delete nameOverrides[rank];
     else nameOverrides[rank] = name;
     return { nameOverrides };
+  });
+}
+
+/** Includes or leaves out the people at `ranks`. */
+export function setIncluded(ranks: number[], included: boolean) {
+  set((s) => {
+    const excluded = { ...s.excluded };
+    for (const rank of ranks) {
+      if (included) delete excluded[rank];
+      else excluded[rank] = true;
+    }
+    return { excluded };
   });
 }
 

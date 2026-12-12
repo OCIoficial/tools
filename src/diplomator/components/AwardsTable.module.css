@@ -6,6 +6,10 @@
   background: var(--mantine-primary-color-light);
 }
 
+.row[data-excluded] td:not(:first-child) {
+  opacity: 0.5;
+}
+
 .dot {
   width: 10px;
   height: 10px;

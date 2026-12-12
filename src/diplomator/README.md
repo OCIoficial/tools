@@ -15,7 +15,8 @@ the winners sent to Google Slides when adding the slides to a presentation.
    normalized to "Nombre Apellido de la Fuente".
 3. **Templates**: by default the first person gets the gold template, the next 3 silver, the
    next 6 bronze and everyone else participation. The counts can be changed, and so can the
-   template or the name of anyone (ties, honorable mentions, templates added later).
+   template or the name of anyone (ties, honorable mentions, templates added later). Unchecking
+   someone leaves them out: no diploma, no slide, and their medal goes to the next one.
 4. **Diploma**: the event, place and date, written once for every diploma, and a preview of the
    diploma of anyone.
 5. **Download**: one PDF with every diploma to print (ordered by template, then ranking), or a
