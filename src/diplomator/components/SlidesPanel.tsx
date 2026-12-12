@@ -9,6 +9,11 @@ import {
   HEADER_BOX,
   HEADER_COLOR,
   planSlides,
+  SEPARATOR_BOX,
+  SEPARATOR_COLOR,
+  SEPARATOR_EMOJI_SIZE,
+  SEPARATOR_SIZE,
+  separatorLines,
   slideTitle,
   TITLE_BOX,
   TITLE_FONT,
@@ -106,6 +111,7 @@ export function SlidesPanel({ people, rows, templates, columns, nameColumns }: P
                 <span className={classes.visuallyHidden}>Include</span>
               </Table.Th>
               <Table.Th>Template</Table.Th>
+              <Table.Th>Separator slide</Table.Th>
               <Table.Th>Title on the slides</Table.Th>
               <Table.Th w={110}>Per slide</Table.Th>
               <Table.Th w={150}>Slides</Table.Th>
@@ -134,6 +140,16 @@ export function SlidesPanel({ people, rows, templates, columns, nameColumns }: P
                   <Table.Td>
                     <TextInput
                       size="xs"
+                      aria-label={`Separator slide before ${name}`}
+                      placeholder="None"
+                      value={settings.separator}
+                      disabled={!settings.include}
+                      onChange={(e) => setSlideCategory(id, { separator: e.currentTarget.value })}
+                    />
+                  </Table.Td>
+                  <Table.Td>
+                    <TextInput
+                      size="xs"
                       aria-label={`Title of the slides of ${name}`}
                       value={settings.title}
                       disabled={!settings.include}
@@ -155,7 +171,7 @@ export function SlidesPanel({ people, rows, templates, columns, nameColumns }: P
                   </Table.Td>
                   <Table.Td c="dimmed">
                     {settings.include
-                      ? `${plural(n, "person", "people")} → ${Math.ceil(n / settings.perSlide)}`
+                      ? `${plural(n, "person", "people")} → ${Math.ceil(n / settings.perSlide) + (settings.separator.trim() ? 1 : 0)}`
                       : "Excluded"}
                   </Table.Td>
                 </Table.Tr>
@@ -239,7 +255,8 @@ export function SlidesPanel({ people, rows, templates, columns, nameColumns }: P
 
       {result && (
         <Alert color="green" mt="md" withCloseButton onClose={() => setResult(null)} role="status">
-          Added {plural(result.added, "slide", "slides")} at the end of {link(result.presentation)}
+          Added {plural(result.added, "slide", "slides")} at the end of {link(result.presentation)}: slides{" "}
+          {result.first}–{result.total} of {result.total}
           {result.removed > 0 && <> (and deleted the {plural(result.removed, "slide", "slides")} added before)</>}.
         </Alert>
       )}
@@ -252,14 +269,27 @@ const box = (b: Box) => ({ left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `
 /** Font size as a fraction of the page height, for a 16:9 thumbnail (in container width units). */
 const size = (fraction: number) => `${fraction * 100 * (9 / 16)}cqw`;
 
+const titleFont = `${TITLE_FONT}, "Arial Narrow", sans-serif`;
+
 function SlideThumb({ slide }: { slide: PlannedSlide }) {
+  if (slide.kind === "separator") {
+    const lines = separatorLines(slide.title);
+    return (
+      <div className={classes.thumb} style={{ background: rgb(SEPARATOR_COLOR) }} aria-label={slide.title}>
+        <div className={classes.text} style={{ ...box(SEPARATOR_BOX), fontFamily: titleFont }}>
+          {lines.text && <div style={{ fontSize: size(SEPARATOR_SIZE), fontWeight: 700 }}>{lines.text}</div>}
+          {lines.emoji && <div style={{ fontSize: size(SEPARATOR_EMOJI_SIZE) }}>{lines.emoji}</div>}
+        </div>
+      </div>
+    );
+  }
   const boxes = winnerBoxes(slide.winners.length);
   return (
     <div className={classes.thumb} aria-label={`${slide.title}: ${slide.winners.map((w) => w.name).join(", ")}`}>
       <div className={classes.shape} style={{ ...box(HEADER_BOX), background: rgb(HEADER_COLOR) }} />
       <div
         className={classes.title}
-        style={{ ...box(TITLE_BOX), fontSize: size(TITLE_SIZE), fontFamily: `${TITLE_FONT}, "Arial Narrow", sans-serif` }}
+        style={{ ...box(TITLE_BOX), fontSize: size(TITLE_SIZE), fontFamily: titleFont }}
       >
         {slideTitle(slide.title)}
       </div>

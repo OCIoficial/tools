@@ -12,6 +12,8 @@ export interface CategorySettings {
   /** Most people on one slide. */
   perSlide: number;
   title: string;
+  /** Text of the slide that opens the category, before its winners; empty for none. */
+  separator: string;
 }
 
 /** What is saved: only what was changed from the defaults, by template id. */
@@ -24,11 +26,11 @@ export interface SlidesSettings {
 export const DEFAULT_SLIDES: SlidesSettings = { categories: {}, columns: [] };
 
 const BUILTIN_SLIDES: Record<BuiltinId, Omit<CategorySettings, "include">> = {
-  participation: { perSlide: 4, title: "Participación" },
-  honorable: { perSlide: 3, title: "Mención Honrosa" },
-  bronze: { perSlide: 3, title: "🥉 Medalla de Bronce" },
-  silver: { perSlide: 1, title: "🥈 Medalla de Plata" },
-  gold: { perSlide: 1, title: "🥇 Medalla de Oro" },
+  participation: { perSlide: 4, title: "Participación", separator: "Participación" },
+  honorable: { perSlide: 3, title: "Mención Honrosa", separator: "Menciones Honrosas" },
+  bronze: { perSlide: 3, title: "🥉 Medalla de Bronce", separator: "Medallas de Bronce 🥉" },
+  silver: { perSlide: 1, title: "🥈 Medalla de Plata", separator: "Medallas de Plata 🥈" },
+  gold: { perSlide: 1, title: "🥇 Medalla de Oro", separator: "Medallas de Oro 🥇" },
 };
 
 /** From the lowest award to the highest: the order in which they are announced. */
@@ -36,7 +38,7 @@ const ANNOUNCE_ORDER: BuiltinId[] = ["participation", "honorable", "bronze", "si
 
 /** The settings of a category: the defaults with what was changed in the app. */
 export function categorySettings(id: string, templateName: string, saved: SlidesSettings): CategorySettings {
-  const defaults = isBuiltin(id) ? BUILTIN_SLIDES[id] : { perSlide: 3, title: templateName };
+  const defaults = isBuiltin(id) ? BUILTIN_SLIDES[id] : { perSlide: 3, title: templateName, separator: templateName };
   return { include: true, ...defaults, ...saved.categories[id] };
 }
 
@@ -72,6 +74,8 @@ export interface Winner {
 }
 
 export interface PlannedSlide {
+  /** A separator opens a category: only its text, big, on a gray page; it has no winners. */
+  kind: "separator" | "winners";
   templateId: string;
   title: string;
   winners: Winner[];
@@ -98,8 +102,11 @@ export function planSlides(
     const winners = people
       .filter((p) => p.template === id)
       .map((p) => ({ name: p.name, detail: p.details.map((d) => d.trim()).filter(Boolean).join(" · ") }));
+    if (winners.length > 0 && settings.separator.trim()) {
+      slides.push({ kind: "separator", templateId: id, title: settings.separator, winners: [] });
+    }
     for (const group of balancedGroups(winners, settings.perSlide)) {
-      slides.push({ templateId: id, title: settings.title, winners: group });
+      slides.push({ kind: "winners", templateId: id, title: settings.title, winners: group });
     }
   }
   return slides;
@@ -132,6 +139,20 @@ const AREA: Box = { x: 0.085, y: 0.27, w: 0.83, h: 0.58 };
 
 /** The title as shown: in capitals. */
 export const slideTitle = (title: string) => title.toLocaleUpperCase("es");
+
+/** The separator: its text in capitals across the page, and its emojis on a line below. */
+export const SEPARATOR_BOX: Box = { x: 0.05, y: 0.05, w: 0.9, h: 0.9 };
+export const SEPARATOR_COLOR = HEADER_COLOR;
+export const SEPARATOR_SIZE = 0.13;
+export const SEPARATOR_EMOJI_SIZE = 0.1;
+
+const EMOJI = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu;
+
+/** Splits the text of a separator into its words (in capitals) and its emojis. */
+export function separatorLines(text: string): { text: string; emoji: string } {
+  const emoji = (text.match(EMOJI) ?? []).join(" ");
+  return { text: slideTitle(text.replace(EMOJI, " ").replace(/\s+/g, " ").trim()), emoji };
+}
 
 /**
  * Where each of `n` winners goes: one column up to 4, then two, then three. The cells are

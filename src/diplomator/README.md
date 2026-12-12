@@ -31,6 +31,9 @@ left out and has its own title ("🥇 Medalla de Oro", …) and most people per 
 participation, 3 honorable mentions, 3 bronze, 1 silver, 1 gold). A category that doesn't divide
 evenly is split into even slides: 7 bronze medals by 3 are 3, 2, 2.
 
+Each category opens with a separator slide: its text in capitals on a light gray page, with its
+emojis on a line below ("Medallas de Plata 🥈"). Leaving the text empty leaves the separator out.
+
 Under each name, the slides can show other columns of the spreadsheet (e.g. the school), chosen
 by their header.
 

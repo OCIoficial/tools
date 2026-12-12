@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { announceOrder, balancedGroups, categorySettings, DEFAULT_SLIDES, planSlides, winnerBoxes } from "./slides";
+import {
+  announceOrder,
+  balancedGroups,
+  categorySettings,
+  DEFAULT_SLIDES,
+  planSlides,
+  separatorLines,
+  winnerBoxes,
+} from "./slides";
 
 const TEMPLATES = [
   { id: "gold", name: "Oro" },
@@ -40,14 +48,21 @@ describe("categorySettings", () => {
       include: true,
       perSlide: 4,
       title: "Participación",
+      separator: "Participación",
     });
     expect(categorySettings("t-extra", "Premio especial", DEFAULT_SLIDES)).toEqual({
       include: true,
       perSlide: 3,
       title: "Premio especial",
+      separator: "Premio especial",
     });
     const saved = { ...DEFAULT_SLIDES, categories: { gold: { title: "Oro" } } };
-    expect(categorySettings("gold", "", saved)).toEqual({ include: true, perSlide: 1, title: "Oro" });
+    expect(categorySettings("gold", "", saved)).toEqual({
+      include: true,
+      perSlide: 1,
+      title: "Oro",
+      separator: "Medallas de Oro 🥇",
+    });
   });
 });
 
@@ -62,24 +77,43 @@ describe("planSlides", () => {
 
   it("groups by category from the lowest award, in ranking order", () => {
     const slides = planSlides(people, TEMPLATES, DEFAULT_SLIDES);
-    expect(slides.map((s) => [s.title, s.winners.map((w) => w.name)])).toEqual([
-      ["Participación", ["Eli"]],
-      ["🥉 Medalla de Bronce", ["Dani"]],
-      ["🥈 Medalla de Plata", ["Bea"]],
-      ["🥈 Medalla de Plata", ["Carla"]],
-      ["🥇 Medalla de Oro", ["Ana"]],
+    expect(slides.map((s) => [s.kind, s.title, s.winners.map((w) => w.name)])).toEqual([
+      ["separator", "Participación", []],
+      ["winners", "Participación", ["Eli"]],
+      ["separator", "Medallas de Bronce 🥉", []],
+      ["winners", "🥉 Medalla de Bronce", ["Dani"]],
+      ["separator", "Medallas de Plata 🥈", []],
+      ["winners", "🥈 Medalla de Plata", ["Bea"]],
+      ["winners", "🥈 Medalla de Plata", ["Carla"]],
+      ["separator", "Medallas de Oro 🥇", []],
+      ["winners", "🥇 Medalla de Oro", ["Ana"]],
     ]);
   });
 
+  it("leaves out an empty separator", () => {
+    const saved = { ...DEFAULT_SLIDES, categories: { silver: { separator: " " } } };
+    const kinds = planSlides(people, TEMPLATES, saved).filter((s) => s.templateId === "silver").map((s) => s.kind);
+    expect(kinds).toEqual(["winners", "winners"]);
+  });
+
   it("joins the non-empty details", () => {
-    const slides = planSlides(people, TEMPLATES, DEFAULT_SLIDES);
+    const slides = planSlides(people, TEMPLATES, DEFAULT_SLIDES).filter((s) => s.kind === "winners");
     expect(slides[1].winners[0].detail).toBe("Liceo B · Biobío");
     expect(slides[4].winners[0].detail).toBe("Liceo A");
   });
 
   it("leaves out excluded categories", () => {
     const saved = { ...DEFAULT_SLIDES, categories: { participation: { include: false }, silver: { perSlide: 2 } } };
-    expect(planSlides(people, TEMPLATES, saved).map((s) => s.templateId)).toEqual(["bronze", "silver", "gold"]);
+    const winners = planSlides(people, TEMPLATES, saved).filter((s) => s.kind === "winners");
+    expect(winners.map((s) => s.templateId)).toEqual(["bronze", "silver", "gold"]);
+  });
+});
+
+describe("separatorLines", () => {
+  it("puts the emojis on their own line", () => {
+    expect(separatorLines("Medallas de Plata 🥈")).toEqual({ text: "MEDALLAS DE PLATA", emoji: "🥈" });
+    expect(separatorLines("🥇 Oro")).toEqual({ text: "ORO", emoji: "🥇" });
+    expect(separatorLines("Mención Honrosa")).toEqual({ text: "MENCIÓN HONROSA", emoji: "" });
   });
 });
 

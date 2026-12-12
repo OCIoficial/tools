@@ -2,6 +2,11 @@ import { AuthError, loadPicker, pick } from '../../shared/google/index.ts'
 import {
   HEADER_BOX,
   HEADER_COLOR,
+  SEPARATOR_BOX,
+  SEPARATOR_COLOR,
+  SEPARATOR_EMOJI_SIZE,
+  SEPARATOR_SIZE,
+  separatorLines,
   slideTitle,
   TITLE_BOX,
   TITLE_FONT,
@@ -20,6 +25,9 @@ export interface SlidesResult {
   added: number
   /** Slides added by an earlier run, deleted before adding the new ones. */
   removed: number
+  /** Position of the first slide added (1-based), and how many slides the presentation has now. */
+  first: number
+  total: number
 }
 
 /**
@@ -176,6 +184,28 @@ export function slideRequests(
   slides.forEach((slide, i) => {
     const slideId = `${GENERATED_PREFIX}${run}_${i}`
     requests.push({ createSlide: { objectId: slideId, slideLayoutReference: { layoutId } } })
+
+    if (slide.kind === 'separator') {
+      requests.push({
+        updatePageProperties: {
+          objectId: slideId,
+          pageProperties: { pageBackgroundFill: { solidFill: { color: { rgbColor: SEPARATOR_COLOR } } } },
+          fields: 'pageBackgroundFill.solidFill.color',
+        },
+      })
+      const lines = separatorLines(slide.title)
+      text(
+        slideId,
+        `${slideId}_t`,
+        SEPARATOR_BOX,
+        [
+          { text: lines.text, size: SEPARATOR_SIZE },
+          { text: lines.emoji, size: SEPARATOR_EMOJI_SIZE },
+        ],
+        { font: TITLE_FONT },
+      )
+      return
+    }
     shape(slideId, `${slideId}_h`, 'RECTANGLE', HEADER_BOX)
     requests.push({
       updateShapeProperties: {
@@ -217,12 +247,24 @@ export async function addSlides(token: string, presentationId: string, slides: P
   const old = (data.slides ?? []).filter((s) => s.objectId.startsWith(GENERATED_PREFIX))
   const page = { width: data.pageSize.width.magnitude ?? 9144000, height: data.pageSize.height.magnitude ?? 5143500 }
   const run = Math.random().toString(36).slice(2, 10)
+  const layout = blankLayout(data)
   const requests = [
     ...old.map((s) => ({ deleteObject: { objectId: s.objectId } })),
-    ...slideRequests(slides, page, blankLayout(data), run),
+    ...slideRequests(slides, page, layout, run),
   ]
   if (requests.length > 0) {
     await call(token, `${base}:batchUpdate`, { method: 'POST', body: JSON.stringify({ requests }) })
   }
-  return { added: slides.length, removed: old.length }
+
+  // Read the presentation again: report where the slides are, and fail if they are not there.
+  const after = await call<PresentationData>(token, `${base}?fields=${encodeURIComponent('slides(objectId)')}`)
+  const ids = (after.slides ?? []).map((s) => s.objectId)
+  const mine = ids.flatMap((id, i) => (id.startsWith(`${GENERATED_PREFIX}${run}_`) ? [i] : []))
+  if (mine.length !== slides.length) {
+    throw new Error(
+      `Google answered OK, but the presentation has ${mine.length} of the ${slides.length} new slides ` +
+        `(${ids.length} slides in total).`,
+    )
+  }
+  return { added: slides.length, removed: old.length, first: (mine[0] ?? ids.length) + 1, total: ids.length }
 }

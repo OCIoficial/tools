@@ -13,7 +13,9 @@ describe("slide requests", () => {
   const page = { width: 9144000, height: 5143500 };
 
   it("creates marked slides on the given layout, with a gray band", () => {
-    const slides = planSlides([person("Ana", "gold", ["Liceo A"])], TEMPLATES, DEFAULT_SLIDES);
+    const slides = planSlides([person("Ana", "gold", ["Liceo A"])], TEMPLATES, DEFAULT_SLIDES).filter(
+      (s) => s.kind === "winners",
+    );
     const requests = slideRequests(slides, page, "layout1", "run") as Record<string, any>[];
     const create = requests[0].createSlide;
     expect(create.objectId.startsWith(GENERATED_PREFIX)).toBe(true);
@@ -31,8 +33,18 @@ describe("slide requests", () => {
     for (const id of ids) expect(id).toMatch(/^[a-zA-Z0-9_][a-zA-Z0-9_\-:]{4,49}$/);
   });
 
+  it("makes the separator a gray page with the text and the emoji below", () => {
+    const slides = planSlides([person("Ana", "gold")], TEMPLATES, DEFAULT_SLIDES);
+    const requests = slideRequests(slides, page, "l", "run") as Record<string, any>[];
+    expect(requests.filter((r) => r.createSlide)).toHaveLength(2);
+    expect(requests.find((r) => r.updatePageProperties)?.updatePageProperties.objectId).toMatch(/_0$/);
+    expect(requests.filter((r) => r.insertText).map((r) => r.insertText.text)).toEqual(["MEDALLAS DE ORO\n🥇", "🥇 MEDALLA DE ORO", "Ana"]);
+  });
+
   it("styles the name and the detail separately", () => {
-    const slides = planSlides([person("Ñandú Pérez", "participation", ["Liceo"])], TEMPLATES, DEFAULT_SLIDES);
+    const slides = planSlides([person("Ñandú Pérez", "participation", ["Liceo"])], TEMPLATES, DEFAULT_SLIDES).filter(
+      (s) => s.kind === "winners",
+    );
     const requests = slideRequests(slides, page, "l", "run") as Record<string, any>[];
     const ranges = requests
       .filter((r) => r.updateTextStyle?.objectId.endsWith("_w0"))
