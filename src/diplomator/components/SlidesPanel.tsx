@@ -6,8 +6,6 @@ import { templateColor } from "../lib/awards";
 import {
   announceOrder,
   categorySettings,
-  FRAME_BOX,
-  FRAME_COLOR,
   HEADER_BOX,
   HEADER_COLOR,
   planSlides,
@@ -265,7 +263,6 @@ function SlideThumb({ slide }: { slide: PlannedSlide }) {
       >
         {slideTitle(slide.title)}
       </div>
-      <div className={classes.shape} style={{ ...box(FRAME_BOX), border: `1px solid ${rgb(FRAME_COLOR)}` }} />
       {slide.winners.map((w, i) => (
         <div key={i} className={classes.text} style={box(boxes[i])}>
           <div style={{ fontSize: size(boxes[i].nameSize), fontWeight: 700 }}>{w.name}</div>

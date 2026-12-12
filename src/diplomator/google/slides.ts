@@ -1,7 +1,5 @@
 import { AuthError, loadPicker, pick } from '../../shared/google/index.ts'
 import {
-  FRAME_BOX,
-  FRAME_COLOR,
   HEADER_BOX,
   HEADER_COLOR,
   slideTitle,
@@ -192,21 +190,6 @@ export function slideRequests(
     text(slideId, `${slideId}_t`, TITLE_BOX, [{ text: slideTitle(slide.title), size: TITLE_SIZE }], {
       left: true,
       font: TITLE_FONT,
-    })
-
-    shape(slideId, `${slideId}_f`, 'RECTANGLE', FRAME_BOX)
-    requests.push({
-      updateShapeProperties: {
-        objectId: `${slideId}_f`,
-        shapeProperties: {
-          shapeBackgroundFill: { propertyState: 'NOT_RENDERED' },
-          outline: {
-            outlineFill: { solidFill: { color: { rgbColor: FRAME_COLOR } } },
-            weight: { magnitude: 1, unit: 'PT' },
-          },
-        },
-        fields: 'shapeBackgroundFill.propertyState,outline.outlineFill.solidFill.color,outline.weight',
-      },
     })
 
     const boxes = winnerBoxes(slide.winners.length)

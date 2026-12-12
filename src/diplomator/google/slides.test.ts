@@ -12,7 +12,7 @@ const person = (name: string, template: string, details: string[] = []) => ({ na
 describe("slide requests", () => {
   const page = { width: 9144000, height: 5143500 };
 
-  it("creates marked slides on the given layout, with a gray band and a frame", () => {
+  it("creates marked slides on the given layout, with a gray band", () => {
     const slides = planSlides([person("Ana", "gold", ["Liceo A"])], TEMPLATES, DEFAULT_SLIDES);
     const requests = slideRequests(slides, page, "layout1", "run") as Record<string, any>[];
     const create = requests[0].createSlide;
@@ -21,9 +21,8 @@ describe("slide requests", () => {
     const texts = requests.filter((r) => r.insertText).map((r) => r.insertText.text);
     expect(texts).toEqual(["🥇 MEDALLA DE ORO", "Ana\nLiceo A"]);
     const shapes = requests.filter((r) => r.updateShapeProperties?.shapeProperties.outline);
-    expect(shapes.map((r) => r.updateShapeProperties.objectId.slice(-2))).toEqual(["_h", "_f"]);
+    expect(shapes.map((r) => r.updateShapeProperties.objectId.slice(-2))).toEqual(["_h"]);
     expect(shapes[0].updateShapeProperties.shapeProperties.shapeBackgroundFill.solidFill.color.rgbColor).toBeDefined();
-    expect(shapes[1].updateShapeProperties.shapeProperties.outline.outlineFill).toBeDefined();
     const title = requests.find((r) => r.updateParagraphStyle?.objectId.endsWith("_t"));
     expect(title?.updateParagraphStyle.style.alignment).toBe("START");
     // Ids are unique and valid for the Slides API.

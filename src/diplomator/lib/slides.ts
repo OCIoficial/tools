@@ -127,10 +127,7 @@ export const HEADER_COLOR: Rgb = { red: 0.93, green: 0.93, blue: 0.93 };
 export const TITLE_BOX: Box = { x: 0.04, y: 0, w: 0.92, h: 0.235 };
 export const TITLE_SIZE = 0.08;
 export const TITLE_FONT = "Oswald";
-/** A thin gray frame around the names, overlapping the band a little. */
-export const FRAME_BOX: Box = { x: 0.065, y: 0.23, w: 0.87, h: 0.66 };
-export const FRAME_COLOR: Rgb = { red: 0.5, green: 0.5, blue: 0.5 };
-/** Where the names go, inside the frame. */
+/** Where the names go. */
 const AREA: Box = { x: 0.085, y: 0.27, w: 0.83, h: 0.58 };
 
 /** The title as shown: in capitals. */

@@ -35,7 +35,7 @@ Under each name, the slides can show other columns of the spreadsheet (e.g. the 
 by their header.
 
 The layout is fixed and the preview shows it: the title in capitals (in Oswald) on a light gray
-band across the top, and the names centered inside a thin gray frame. The slides use the blank
+band across the top, and the names centered below it. The slides use the blank
 layout of the presentation's theme (of the master of its last slide), so they get its background,
 the font of the names and the text colors.
 
