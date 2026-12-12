@@ -75,7 +75,7 @@ describe("planSlides", () => {
     person("Eli", "participation"),
   ];
 
-  it("groups by category from the lowest award, in ranking order", () => {
+  it("groups by category from the lowest award, the best ranking last", () => {
     const slides = planSlides(people, TEMPLATES, DEFAULT_SLIDES);
     expect(slides.map((s) => [s.kind, s.title, s.winners.map((w) => w.name)])).toEqual([
       ["separator", "Participación", []],
@@ -83,8 +83,8 @@ describe("planSlides", () => {
       ["separator", "Medallas de Bronce 🥉", []],
       ["winners", "🥉 Medalla de Bronce", ["Dani"]],
       ["separator", "Medallas de Plata 🥈", []],
-      ["winners", "🥈 Medalla de Plata", ["Bea"]],
       ["winners", "🥈 Medalla de Plata", ["Carla"]],
+      ["winners", "🥈 Medalla de Plata", ["Bea"]],
       ["separator", "Medallas de Oro 🥇", []],
       ["winners", "🥇 Medalla de Oro", ["Ana"]],
     ]);

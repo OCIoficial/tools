@@ -88,7 +88,10 @@ export interface SlidePerson {
   details: string[];
 }
 
-/** The slides, in the order they are shown. `people` are in ranking order. */
+/**
+ * The slides, in the order they are shown: categories from the lowest award to the highest and,
+ * within each one, from the lowest ranking to the best. `people` are in ranking order.
+ */
 export function planSlides(
   people: SlidePerson[],
   templates: { id: string; name: string }[],
@@ -99,8 +102,10 @@ export function planSlides(
   for (const id of announceOrder(templates.map((t) => t.id))) {
     const settings = categorySettings(id, names.get(id) ?? "", saved);
     if (!settings.include) continue;
+    // From the lowest ranking to the best, so the best one is announced last.
     const winners = people
       .filter((p) => p.template === id)
+      .reverse()
       .map((p) => ({ name: p.name, detail: p.details.map((d) => d.trim()).filter(Boolean).join(" · ") }));
     if (winners.length > 0 && settings.separator.trim()) {
       slides.push({ kind: "separator", templateId: id, title: settings.separator, winners: [] });

@@ -100,7 +100,7 @@ export function SlidesPanel({ people, rows, templates, columns, nameColumns }: P
     <>
       <Text size="sm" c="dimmed" mb="sm">
         Slides to project the winners at the ceremony, added at the end of a Google Slides presentation with its
-        background and colors. They go from the lowest award to the highest, in ranking order within each one.
+        background and colors. They go from the lowest award to the highest and, within each one, from the lowest ranking to the best.
       </Text>
 
       <ScrollArea>

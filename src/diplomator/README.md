@@ -26,7 +26,8 @@ the winners sent to Google Slides when adding the slides to a presentation.
 ### Winner slides
 
 The slides go from the lowest award to the highest (templates added in the app, participation,
-honorable mention, bronze, silver, gold), in ranking order within each one. Each category can be
+honorable mention, bronze, silver, gold), and within each one from the lowest ranking to the best,
+so the best one is announced last. Each category can be
 left out and has its own title ("🥇 Medalla de Oro", …) and most people per slide (by default 4
 participation, 3 honorable mentions, 3 bronze, 1 silver, 1 gold). A category that doesn't divide
 evenly is split into even slides: 7 bronze medals by 3 are 3, 2, 2.
